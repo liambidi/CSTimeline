@@ -1,0 +1,116 @@
+# CSTimeline — Histoire de la communication scientifique
+
+Jeu de plateau numérique **multijoueur (2 à 4 joueurs)**, inspiré du jeu *Timeline*.
+Les joueurs replacent dans l'ordre chronologique les grandes dates de l'histoire de la
+communication scientifique. Le premier à poser toutes ses cartes gagne.
+
+Objectif pédagogique : ancrer des repères historiques **et** ouvrir la discussion sur la
+sociologie des sciences et techniques (qui parle de science, à qui, et pourquoi).
+
+---
+
+## Comment le lancer
+
+**Double-clique sur `index.html`.** C'est tout.
+
+Pas de `npm install`, pas de `npm run dev`, pas de serveur. Le jeu est un **fichier HTML
+unique et autonome** : le HTML, le CSS et le JavaScript sont tous dedans, et il ne
+télécharge **rien** depuis Internet. Il fonctionne hors ligne, sur n'importe quel
+ordinateur, y compris sans connexion (utile en salle de formation).
+
+> ⚠️ `npm run dev` ne marchera **jamais** ici, et c'est normal : ce n'est pas un projet
+> Node/React. Il n'y a pas de `package.json` parce qu'il n'en faut pas.
+
+---
+
+## Comment ça marche (les règles)
+
+1. On choisit le nombre de joueurs (2 à 4) et leurs noms.
+2. Une carte est posée au centre pour démarrer la frise.
+3. Chaque joueur reçoit 4 cartes. **L'année est cachée** sur les cartes en main.
+4. À son tour, un joueur choisit une carte et l'insère à un endroit de la frise.
+   - **Bien placée** → la carte reste, l'année se révèle, le panneau de droite s'ouvre
+     (contexte historique, affirmation + preuve + source, et parfois un quiz).
+   - **Mal placée** → la carte est défaussée et le joueur en repioche une.
+5. Le premier joueur à n'avoir plus de cartes en main gagne.
+
+---
+
+## État du contenu (à connaître avant de l'utiliser en formation)
+
+Le jeu contient **19 cartes**, de **1750 à 2007**. Mais elles ne sont **pas toutes au même
+niveau de finition** :
+
+| | Cartes | Ce que voit le joueur |
+|---|---|---|
+| ✅ **Complètes** | **4** (1750, 1900, 1968, 1986) | Contexte + affirmation + preuve + source + quiz |
+| ⚠️ **Squelettes** | **15** (toutes les autres) | Juste l'année et une phrase de description |
+
+**Conséquence concrète :** le jeu *fonctionne* parfaitement avec les 19 cartes (le
+placement chronologique marche), mais la **valeur pédagogique ne se déclenche que sur 4
+cartes sur 19**. Sur les 15 autres, le panneau de droite s'ouvre presque vide.
+Le code ne plante pas (il vérifie la présence de chaque champ avant de l'afficher) —
+c'est un manque de **contenu**, pas un bug.
+
+C'est le chantier n°1 si tu veux t'en servir sérieusement en médiation.
+
+### Sources actuellement citées
+- Chavot & Masseran, 2010 (3 cartes)
+- Frank Oppenheimer (1 carte — Exploratorium)
+
+---
+
+## Comment ajouter ou compléter une carte
+
+Tout le contenu est dans le tableau `CARDS_DATA`, au début de la balise `<script>`
+(vers la **ligne 813**). Une carte complète a exactement cette forme :
+
+```js
+{
+    id: 20,                               // un numéro unique, jamais réutilisé
+    year: 2015,                           // l'année (sert au classement chronologique)
+    description: "Titre court de l'événement",
+
+    // ── Tout ce qui suit est optionnel, mais c'est là qu'est la pédagogie ──
+
+    context: "Le récit historique : ce qui se passe à cette époque, pourquoi c'est un tournant.",
+
+    claim: {
+        statement: "L'idée à retenir, formulée comme une affirmation discutable.",
+        evidence:  "Le fait concret qui appuie cette affirmation.",
+        source:    "Auteur, année"        // la traçabilité : d'où vient l'info
+    },
+
+    quiz: {
+        question: "Une question à choix unique pour ancrer le repère ?",
+        options:  ["Mauvaise réponse", "La bonne réponse", "Autre mauvaise"],
+        answer:   "La bonne réponse"      // doit être IDENTIQUE à l'option correcte
+    }
+}
+```
+
+**Deux pièges à éviter :**
+- `answer` doit être **exactement** la même chaîne de caractères que dans `options`
+  (sinon la bonne réponse est comptée comme fausse).
+- Les `id` doivent rester **uniques** (ils servent à retrouver la carte dans la main du joueur).
+
+---
+
+## Historique
+
+- **2025-11-07** — création du jeu (généré via Perplexity).
+- **2026-07-14** — extrait en projet autonome. **Nettoyage de sécurité** : le fichier
+  d'origine chargeait 3 ressources externes non désirées (2 scripts JavaScript tiers —
+  dont un hébergé sur le CDN de Discord — et une police depuis le CDN de Perplexity).
+  Résidus d'injection de l'outil de génération. Tout a été supprimé : le jeu ne fait plus
+  **aucun appel réseau**. La police bascule sur la police système, l'apparence est inchangée.
+
+---
+
+## Où il est utilisé
+
+Une copie est servie comme démo jouable dans le portfolio :
+`dev/my-showcase-site/public/demos/cstimeline/index.html` (projet n°5, onglet *Projets*).
+
+⚠️ **Les deux fichiers sont des copies indépendantes.** Si tu modifies le jeu ici, pense à
+recopier `index.html` vers le portfolio, sinon la démo en ligne restera l'ancienne version.

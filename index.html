@@ -1,0 +1,2209 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timeline - Histoire de la Communication Scientifique</title>
+    <!-- Aucune ressource externe : ni police, ni script, ni image distante.
+         Le jeu doit marcher hors ligne, en salle, par simple double-clic.
+         Si tu es tenté d'ajouter un <link> ou un <script src>, ne le fais pas. -->
+    <style>
+/* ============================================================
+   Timeline — Histoire de la communication scientifique
+   Design : shadcn/ui (thème zinc, clair) porté en CSS vanilla.
+   Tokens, rayons, surfaces muted/accent, cascade d'entrée.
+   ============================================================ */
+
+:root {
+    /* Tokens shadcn — thème zinc */
+    --background:            #ffffff;
+    --foreground:            #09090b;
+    --card:                  #ffffff;
+    --muted:                 #f4f4f5;
+    --muted-foreground:      #71717a;
+    --accent:                #f4f4f5;
+    --accent-foreground:     #18181b;
+    --primary:               #18181b;
+    --primary-foreground:    #fafafa;
+    --secondary:             #f4f4f5;
+    --secondary-foreground:  #18181b;
+    --border:                #e4e4e7;
+    --input:                 #e4e4e7;
+    --ring:                  #a1a1aa;
+
+    --success:               #16a34a;
+    --success-muted:         #f0fdf4;
+    --success-border:        #86efac;
+    --destructive:           #dc2626;
+    --destructive-muted:     #fef2f2;
+    --destructive-border:    #fca5a5;
+
+    /* Alias conservés (utilisés en inline dans le markup) */
+    --color-background:      var(--background);
+    --color-text:            var(--foreground);
+    --color-text-secondary:  var(--muted-foreground);
+    --color-primary:         var(--primary);
+    --color-focus-ring:      var(--ring);
+
+    /* Typographie */
+    --font-family-base: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-family-mono: "Geist Mono", ui-monospace, "Cascadia Mono", monospace;
+
+    --font-size-xs:   0.75rem;
+    --font-size-sm:   0.875rem;
+    --font-size-base: 1rem;
+    --font-size-lg:   1.125rem;
+    --font-size-xl:   1.5rem;
+    --font-size-2xl:  2.25rem;
+
+    --font-weight-regular: 400;
+    --font-weight-medium:  500;
+    --font-weight-semibold:600;
+    --font-weight-bold:    700;
+
+    --line-height-tight:  1.1;
+    --line-height-normal: 1.6;
+
+    /* Espacement (échelle Tailwind) */
+    --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
+    --space-4: 16px; --space-5: 24px; --space-6: 32px;
+    --space-7: 48px; --space-8: 64px;
+
+    /* Rayons — l'ADN visuel de shadcn */
+    --radius-sm:  6px;
+    --radius-md:  8px;
+    --radius-lg:  12px;
+    --radius-xl:  16px;
+    --radius-2xl: 24px;
+
+    /* Ombres Tailwind */
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+    --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.09), 0 8px 10px -6px rgb(0 0 0 / 0.05);
+
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);   /* easeOut, comme framer-motion */
+    --dur: 300ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+    margin: 0;
+    min-height: 100dvh;
+    padding: var(--space-5) var(--space-4) var(--space-8);
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-normal);
+    color: var(--foreground);
+    background-color: var(--background);
+    -webkit-font-smoothing: antialiased;
+}
+
+.hidden { display: none !important; }
+
+h1, h2, h3 {
+    margin: 0;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.025em;   /* tracking-tight */
+    line-height: var(--line-height-tight);
+    text-wrap: balance;
+}
+
+:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+/* Texte en dégradé : bg-clip-text from-primary to-primary/70 */
+.gradient-text,
+.setup-screen h1,
+.victory-content h2 {
+    background-image: linear-gradient(to right, var(--primary), rgb(24 24 27 / 0.65));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* Cascade d'entrée — remplace les motion.div */
+@keyframes rise {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: none; }
+}
+.rise { animation: rise 600ms var(--ease) both; }
+
+/* ============================================================
+   Écran d'accueil — panneau accent arrondi, hero centré
+   ============================================================ */
+
+.setup-screen {
+    max-width: 1280px;              /* max-w-7xl */
+    margin: 0 auto;
+    padding: var(--space-8) var(--space-5) var(--space-7);
+    background: color-mix(in srgb, var(--accent) 55%, transparent);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    text-align: center;
+    animation: rise 600ms var(--ease) both;
+}
+
+.setup-screen h1 {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);   /* lg:text-7xl */
+    font-weight: 800;
+    margin-bottom: var(--space-4);
+}
+
+.setup-screen .subtitle {
+    max-width: 42rem;                        /* max-w-2xl */
+    margin: 0 auto var(--space-7);
+    font-size: var(--font-size-lg);
+    color: var(--muted-foreground);
+    line-height: 1.65;
+}
+
+/* Le point focal de la page : carte blanche détachée, cerclée, posée en avant */
+.setup-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    width: 100%;
+    margin: 0 auto;
+    padding: var(--space-7) var(--space-6);
+    text-align: left;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-xl), 0 0 0 6px color-mix(in srgb, var(--background) 55%, transparent);
+    animation: rise 600ms var(--ease) 150ms both;
+}
+
+.form-title {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.03em;
+    color: var(--foreground);
+}
+
+/* CTA : plein format, c'est l'action principale de la page */
+.setup-form .btn {
+    height: 56px;
+    margin-top: var(--space-1);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+}
+
+.form-group { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.form-group label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    line-height: 1;
+    color: var(--foreground);
+}
+
+.player-names { display: flex; flex-direction: column; gap: var(--space-2); }
+
+/* Input / Select — h-10, rounded-md, ring au focus */
+input[type="text"], select {
+    height: 40px;
+    width: 100%;
+    padding: 0 var(--space-3);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    color: var(--foreground);
+    background: var(--background);
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+    appearance: none;
+}
+
+select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2371717a' stroke-width='1.5'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right var(--space-3) center;
+    padding-right: var(--space-6);
+    cursor: pointer;
+}
+
+input[type="text"]:focus, select:focus {
+    outline: none;
+    border-color: var(--ring);
+    box-shadow: 0 0 0 2px var(--background), 0 0 0 4px color-mix(in srgb, var(--ring) 45%, transparent);
+}
+
+input[type="text"]::placeholder { color: var(--muted-foreground); }
+
+/* ============================================================
+   Bouton — gradient primary, ombre qui se lève au survol
+   ============================================================ */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    height: 48px;
+    padding: 0 var(--space-5);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--primary-foreground);
+    background-image: linear-gradient(to right, var(--primary), rgb(24 24 27 / 0.82));
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    box-shadow: var(--shadow-lg);
+    transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease), filter var(--dur) var(--ease);
+}
+
+.btn::after {
+    content: "↗";
+    font-size: 1em;
+    transition: transform var(--dur) var(--ease);
+}
+
+.btn:hover { box-shadow: var(--shadow-xl); filter: brightness(1.15); }
+.btn:hover::after { transform: translate(2px, -2px); }
+.btn:active { transform: scale(0.98); box-shadow: var(--shadow-md); }
+
+/* ============================================================
+   Plateau
+   ============================================================ */
+
+.game-board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: var(--space-6);
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+.main-area {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-6);
+    min-width: 0;
+}
+
+/* --- En-tête : barre background/95 sur fond accent --- */
+
+.game-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    background: color-mix(in srgb, var(--accent) 50%, transparent);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    animation: rise 600ms var(--ease) both;
+}
+
+.current-player {
+    font-size: var(--font-size-sm);
+    color: var(--muted-foreground);
+    white-space: nowrap;
+}
+
+.current-player-name {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+    margin-left: var(--space-1);
+}
+
+.players-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-left: auto;
+}
+
+/* Pastilles joueurs — secondary → primary quand actif */
+.player-info {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: 36px;
+    padding: 0 var(--space-4);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--secondary-foreground);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+    transition: all var(--dur) var(--ease);
+}
+
+.player-info.active {
+    color: var(--primary-foreground);
+    background: var(--primary);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-lg);
+    transform: scale(1.03);
+}
+
+.deck-info {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: 36px;
+    padding: 0 var(--space-4);
+    font-size: var(--font-size-sm);
+    color: var(--muted-foreground);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.deck-info span { font-weight: var(--font-weight-semibold); color: var(--foreground); }
+
+/* --- Timeline --- */
+
+.timeline-area {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-height: 0;
+    padding: var(--space-6) 0 var(--space-5);
+    background: color-mix(in srgb, var(--muted) 50%, transparent);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    overflow: hidden;
+    animation: rise 600ms var(--ease) 100ms both;
+}
+
+.timeline-title {
+    padding: 0 var(--space-6);
+    font-size: var(--font-size-xl);
+    letter-spacing: -0.03em;
+}
+
+.timeline-title::after {
+    content: "Cliquez sur un + pour insérer la carte sélectionnée";
+    display: block;
+    margin-top: var(--space-2);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-regular);
+    letter-spacing: 0;
+    color: var(--muted-foreground);
+}
+
+.timeline-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: var(--space-4) var(--space-6) var(--space-5);
+    scroll-behavior: smooth;
+}
+
+.timeline-navigation {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding: 0 var(--space-6);
+}
+
+.timeline-nav-button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    font-size: var(--font-size-xl);
+    line-height: 1;
+    color: var(--foreground);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform var(--dur) var(--ease), background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.timeline-nav-button:hover { background: var(--accent); border-color: var(--ring); transform: scale(1.08); }
+.timeline-nav-button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.timeline {
+    display: flex;
+    align-items: stretch;
+    min-height: 270px;   /* suit la hauteur des cartes illustrées */
+    width: max-content;
+    min-width: 100%;
+}
+
+.timeline-slot { display: flex; align-items: center; }
+
+/* ============================================================
+   Illustrations des cartes
+   ------------------------------------------------------------
+   Chaque carte a son propre dessin, écrit en SVG directement
+   dans le HTML (champ `illustration` de CARDS_DATA).
+
+   Pourquoi du SVG et pas des images ? Trois raisons :
+   1. Le fichier reste autonome — aucune image à télécharger,
+      le jeu marche hors ligne en salle.
+   2. C'est léger : ~1 Ko par dessin au lieu de ~120 Ko par photo.
+   3. C'est honnête : un pictogramme ne peut pas être pris pour
+      un document d'époque (règle « preuve vs illustration »).
+
+   Le dessin hérite de la couleur du texte (`currentColor`), donc
+   il s'accorde tout seul au thème sans qu'on touche au SVG.
+   ============================================================ */
+
+.card-illu {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 62px;
+    flex: 0 0 auto;
+    color: var(--muted-foreground);
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+.card-illu svg {
+    width: 34px;
+    height: 34px;
+}
+
+/* Au survol, le dessin passe en couleur pleine : la carte « s'allume ». */
+.timeline-card:hover .card-illu,
+.hand-card:hover .card-illu {
+    color: var(--primary);
+    background: var(--accent);
+}
+
+/* Grande vignette en tête du panneau latéral */
+.side-illu {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 104px;
+    margin-bottom: var(--space-4);
+    color: var(--primary);
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+}
+
+.side-illu svg {
+    width: 56px;
+    height: 56px;
+}
+
+/* Carte timeline — rounded-3xl, badge ↗ en bas à droite */
+.timeline-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    width: 210px;
+    min-height: 240px;   /* agrandi pour loger l'illustration */
+    padding: var(--space-5);
+    overflow: hidden;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
+    animation: rise 600ms var(--ease) both;
+}
+
+.timeline-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-xl); }
+
+.timeline-card::after {   /* le badge circulaire de la référence */
+    content: "↗";
+    position: absolute;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    font-size: var(--font-size-sm);
+    color: var(--secondary-foreground);
+    background: var(--secondary);
+    border-radius: 999px;
+    transition: all var(--dur) var(--ease);
+}
+
+.timeline-card:hover::after {
+    color: var(--primary-foreground);
+    background: var(--primary);
+    transform: scale(1.1);
+    box-shadow: var(--shadow-lg);
+}
+
+.timeline-card .year {
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    background-image: linear-gradient(to right, var(--primary), rgb(24 24 27 / 0.6));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.timeline-card .description {
+    font-size: var(--font-size-sm);
+    line-height: 1.45;
+    color: var(--muted-foreground);
+    padding-right: var(--space-6);   /* dégage le badge */
+    text-wrap: pretty;
+}
+
+.level-help {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    line-height: 1.4;
+    color: var(--muted-foreground);
+}
+
+/* --- Points d'insertion --- */
+
+.insertion-point {
+    flex: 0 0 auto;
+    align-self: center;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin: 0 var(--space-2);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-medium);
+    color: var(--muted-foreground);
+    background: var(--background);
+    border: 1px dashed var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all var(--dur) var(--ease);
+}
+
+.insertion-point:hover { color: var(--foreground); border-color: var(--ring); }
+
+.insertion-point.highlight {
+    width: 40px;
+    height: 40px;
+    margin: 0 var(--space-3);
+    color: var(--primary-foreground);
+    background: var(--primary);
+    border: 1px solid var(--primary);
+    box-shadow: var(--shadow-lg);
+    animation: ping 1.8s var(--ease) infinite;
+}
+
+.insertion-point.highlight:hover { transform: scale(1.15); animation: none; box-shadow: var(--shadow-xl); }
+
+@keyframes ping {
+    0%, 100% { box-shadow: 0 0 0 0 rgb(24 24 27 / 0.28); }
+    55%      { box-shadow: 0 0 0 10px rgb(24 24 27 / 0); }
+}
+
+/* --- Main du joueur --- */
+
+.player-hand {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    background: color-mix(in srgb, var(--muted) 50%, transparent);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    animation: rise 600ms var(--ease) 200ms both;
+}
+
+.hand-title {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.01em;
+    color: var(--muted-foreground);
+}
+
+.hand-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: var(--space-4);
+}
+
+.hand-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    min-height: 210px;   /* agrandi pour loger l'illustration */
+    padding: var(--space-5);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: transform 500ms var(--ease), box-shadow 500ms var(--ease), border-color var(--dur) var(--ease);
+}
+
+.hand-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-xl); }
+.hand-card:active { transform: translateY(-1px) scale(0.99); }
+
+.hand-card.selected {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-xl), 0 0 0 2px var(--primary);
+    transform: translateY(-4px);
+}
+
+.hand-card .description {
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: var(--foreground);
+    text-wrap: pretty;
+}
+
+.hand-card .mystery {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    height: 26px;
+    padding: 0 var(--space-3);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--muted-foreground);
+    background: var(--muted);
+    border-radius: 999px;
+}
+
+.hand-card.selected .mystery {
+    color: var(--primary-foreground);
+    background: var(--primary);
+}
+
+/* ============================================================
+   Panneau latéral
+   ============================================================ */
+
+.side-panel {
+    position: sticky;
+    top: var(--space-5);
+    align-self: start;
+    max-height: calc(100dvh - var(--space-8));
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding: var(--space-6);
+    background: color-mix(in srgb, var(--accent) 50%, transparent);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    animation: rise 600ms var(--ease) 300ms both;
+}
+
+.side-panel h3 {
+    font-size: var(--font-size-lg);
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+    text-wrap: pretty;
+}
+
+.side-panel > div > p { margin: var(--space-3) 0 0; max-width: 60ch; }
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    background: color-mix(in srgb, var(--background) 92%, transparent);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    animation: rise 500ms var(--ease) both;
+}
+
+.section:nth-of-type(2) { animation-delay: 100ms; }
+.section:nth-of-type(3) { animation-delay: 200ms; }
+.section:nth-of-type(4) { animation-delay: 300ms; }
+
+.section-title {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+}
+
+.section-content {
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+    color: var(--foreground);
+    max-width: 62ch;
+    text-wrap: pretty;
+}
+
+/* --- Quiz --- */
+
+.quiz { display: flex; flex-direction: column; gap: var(--space-3); }
+
+.quiz-question {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    color: var(--foreground);
+    text-wrap: pretty;
+}
+
+.quiz-options { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.quiz-option {
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--font-size-sm);
+    line-height: 1.45;
+    color: var(--foreground);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    transition: all var(--dur) var(--ease);
+}
+
+.quiz-option:hover { background: var(--accent); border-color: var(--ring); transform: translateX(3px); }
+
+.quiz-option.correct {
+    color: var(--success);
+    background: var(--success-muted);
+    border-color: var(--success-border);
+    font-weight: var(--font-weight-medium);
+}
+
+.quiz-option.incorrect {
+    color: var(--destructive);
+    background: var(--destructive-muted);
+    border-color: var(--destructive-border);
+    font-weight: var(--font-weight-medium);
+}
+
+.quiz-option.disabled { pointer-events: none; }
+.quiz-option.disabled:not(.correct):not(.incorrect) { opacity: 0.45; }
+
+/* ============================================================
+   Toast
+   ============================================================ */
+
+.message {
+    position: fixed;
+    top: var(--space-5);
+    left: 50%;
+    z-index: 50;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    max-width: min(560px, calc(100vw - var(--space-6)));
+    padding: var(--space-4) var(--space-5);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--foreground);
+    background: color-mix(in srgb, var(--background) 95%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl);
+    animation: toast-in 300ms var(--ease) both;
+}
+
+.message::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 8px; height: 8px;
+    border-radius: 999px;
+    background: var(--muted-foreground);
+}
+
+.message.success { border-color: var(--success-border); }
+.message.success::before { background: var(--success); }
+.message.error { border-color: var(--destructive-border); }
+.message.error::before { background: var(--destructive); }
+.message.info::before { background: var(--primary); }
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translate(-50%, -16px); }
+    to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* ============================================================
+   Victoire
+   ============================================================ */
+
+.victory-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    padding: var(--space-5);
+    background: rgb(9 9 11 / 0.45);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    animation: rise 300ms var(--ease) both;
+}
+
+.victory-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    width: 100%;
+    max-width: 440px;
+    padding: var(--space-7) var(--space-6) var(--space-6);
+    text-align: center;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-xl);
+}
+
+.victory-content h2 { font-size: var(--font-size-2xl); font-weight: 800; }
+
+.winner-name {
+    margin: 0;
+    font-size: var(--font-size-base);
+    color: var(--muted-foreground);
+}
+
+.victory-content .btn { margin-top: var(--space-2); align-self: stretch; }
+
+/* ============================================================
+   Adaptatif
+   ============================================================ */
+
+@media (max-width: 1100px) {
+    .game-board { grid-template-columns: minmax(0, 1fr); }
+    .side-panel { position: static; max-height: none; }
+}
+
+@media (max-width: 640px) {
+    body { padding: var(--space-3) var(--space-3) var(--space-6); }
+    .setup-screen { padding: var(--space-6) var(--space-4); border-radius: var(--radius-xl); }
+    .players-info { margin-left: 0; width: 100%; }
+    .timeline-card { width: 180px; }
+    .timeline-title, .timeline-scroll { padding-left: var(--space-4); padding-right: var(--space-4); }
+    .timeline-navigation { padding-left: var(--space-4); padding-right: var(--space-4); }
+    .hand-cards { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ============================================================
+   LANDING PAGE — présentation, règles, démo, sources
+   (redéfinit .setup-screen : conteneur de page, plus panneau)
+   ============================================================ */
+
+.setup-screen {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-5) var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-7);
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    text-align: left;
+}
+
+/* --- Hero : asymétrique, texte à gauche, formulaire à droite --- */
+
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 440px);
+    gap: var(--space-8);
+    align-items: center;
+    padding: var(--space-8) var(--space-7);
+    background: color-mix(in srgb, var(--accent) 45%, transparent);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    animation: rise 600ms var(--ease) both;
+}
+
+.hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-5); }
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 var(--space-3);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--muted-foreground);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+}
+
+.setup-screen h1 {
+    margin: 0;
+    font-size: clamp(2.25rem, 4.4vw, 3.75rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    color: var(--foreground);
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    max-width: 18ch;
+}
+
+.setup-screen h1 .gradient-text {
+    -webkit-text-fill-color: transparent;
+    background-image: linear-gradient(to right, var(--primary), rgb(24 24 27 / 0.55));
+}
+
+.setup-screen .subtitle {
+    max-width: 58ch;
+    margin: 0;
+    font-size: var(--font-size-lg);
+    line-height: 1.65;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+}
+
+/* Chiffres clés */
+.stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-6);
+    margin: var(--space-2) 0 0;
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border);
+    width: 100%;
+}
+
+.stat dt {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--muted-foreground);
+}
+
+.stat dd {
+    margin: var(--space-1) 0 0;
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: -0.03em;
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- Panneaux de contenu --- */
+
+/* Contenu secondaire : volontairement discret, il ne doit pas
+   concurrencer le bloc « Commencer une partie ». */
+.panel {
+    padding: var(--space-6) 0 0;
+    background: transparent;
+    border: none;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    animation: rise 600ms var(--ease) both;
+}
+
+.panel h2 {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+}
+
+.panel-lead {
+    max-width: 68ch;
+    margin: var(--space-3) 0 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+}
+
+.panel em { font-style: normal; font-weight: var(--font-weight-semibold); color: var(--foreground); }
+
+/* --- Règles en 3 étapes --- */
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--space-5);
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+}
+
+/* « Comment on joue » garde le traitement plein : c'est la seule section
+   secondaire qu'on veut voir sans la chercher. */
+.panel-rules {
+    padding: var(--space-7);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+}
+
+.panel-rules h2 {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.035em;
+    text-transform: none;
+    color: var(--foreground);
+}
+
+.steps li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    background: color-mix(in srgb, var(--muted) 55%, transparent);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+}
+
+.step-num {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-bottom: var(--space-2);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--primary-foreground);
+    background: var(--primary);
+    border-radius: 999px;
+}
+
+.steps h3 { font-size: var(--font-size-base); letter-spacing: -0.02em; }
+
+.steps p {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+}
+
+/* --- Thèmes --- */
+
+.themes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--space-5);
+    margin-top: var(--space-6);
+}
+
+.theme {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+}
+
+.theme h3 {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    font-size: var(--font-size-sm);
+    letter-spacing: -0.01em;
+}
+
+.theme-years {
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+}
+
+.theme p {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+}
+
+/* --- Sources --- */
+
+/* --- Sources : menu déroulant natif (<details>), replié par défaut --- */
+
+.sources-details { border-radius: var(--radius-lg); }
+
+.sources-details summary {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    list-style: none;
+    cursor: pointer;
+    background: color-mix(in srgb, var(--muted) 55%, transparent);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.sources-details summary::-webkit-details-marker { display: none; }
+
+/* Chevron : pivote à l'ouverture */
+.sources-details summary::before {
+    content: "›";
+    flex: 0 0 auto;
+    font-size: var(--font-size-lg);
+    line-height: 1;
+    color: var(--muted-foreground);
+    transform: rotate(0deg);
+    transition: transform var(--dur) var(--ease);
+}
+
+.sources-details[open] summary::before { transform: rotate(90deg); }
+.sources-details summary:hover { background: var(--accent); border-color: var(--ring); }
+
+.summary-label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--foreground);
+}
+
+.summary-hint {
+    margin-left: auto;
+    font-size: var(--font-size-xs);
+    color: var(--muted-foreground);
+}
+
+.sources-body {
+    padding: var(--space-5) var(--space-4) var(--space-2);
+    animation: rise 400ms var(--ease) both;
+}
+
+.sources-body .panel-lead { margin-top: 0; }
+
+.sources {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    list-style: none;
+    max-width: 78ch;
+}
+
+.sources li {
+    padding-left: var(--space-4);
+    font-size: var(--font-size-sm);
+    line-height: 1.65;
+    color: var(--muted-foreground);
+    border-left: 2px solid var(--border);
+    text-wrap: pretty;
+}
+
+.sources strong { color: var(--foreground); font-weight: var(--font-weight-semibold); }
+
+.sources em { font-style: italic; color: var(--foreground); }
+
+.source-note {
+    display: block;
+    margin-top: var(--space-1);
+    font-size: var(--font-size-xs);
+    line-height: 1.5;
+    color: var(--muted-foreground);
+}
+
+.disclaimer {
+    max-width: 78ch;
+    margin: var(--space-6) 0 0;
+    padding: var(--space-4);
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+    color: var(--muted-foreground);
+    background: color-mix(in srgb, var(--muted) 55%, transparent);
+    border-radius: var(--radius-lg);
+    text-wrap: pretty;
+}
+
+@media (max-width: 900px) {
+    .hero {
+        grid-template-columns: minmax(0, 1fr);
+        padding: var(--space-6) var(--space-5);
+        gap: var(--space-6);
+    }
+    .setup-screen h1 { max-width: none; }
+    .panel { padding: var(--space-6) var(--space-5); }
+}
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Setup Screen -->
+        <div id="setupScreen" class="setup-screen">
+
+            <!-- Hero -->
+            <section class="hero">
+                <div class="hero-copy">
+                    <span class="badge">Jeu pédagogique · Culture scientifique et technique</span>
+                    <h1>Remettez deux&nbsp;siècles de science <span class="gradient-text">dans le bon ordre.</span></h1>
+                    <p class="subtitle">
+                        Timeline est un jeu de cartes chronologique sur l'histoire de la communication
+                        scientifique. Chaque carte porte un fait, la naissance des revues savantes,
+                        l'ouverture de l'Exploratorium, la première conférence de consensus, mais son
+                        année reste cachée. À vous de deviner où elle se place sur la frise. Vous vous
+                        trompez, vous piochez ; vous videz votre main, vous gagnez.
+                    </p>
+                    <dl class="stats">
+                        <div class="stat"><dt>Cartes</dt><dd>19</dd></div>
+                        <div class="stat"><dt>Période</dt><dd>1750&nbsp;→&nbsp;2007</dd></div>
+                        <div class="stat"><dt>Joueurs</dt><dd>2&nbsp;à&nbsp;4</dd></div>
+                        <div class="stat"><dt>Durée</dt><dd>~20&nbsp;min</dd></div>
+                    </dl>
+                </div>
+
+                <div class="setup-form">
+                    <h2 class="form-title">Commencer une partie</h2>
+                    <div class="form-group">
+                        <label for="playerCount">Nombre de joueurs (2-4)</label>
+                        <select id="playerCount">
+                            <option value="2">2 joueurs</option>
+                            <option value="3">3 joueurs</option>
+                            <option value="4">4 joueurs</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="gameLevel">Niveau de jeu</label>
+                        <select id="gameLevel">
+                            <option value="classic">Classique — la date est révélée après une erreur</option>
+                            <option value="expert">Expert — la date reste secrète après une erreur</option>
+                        </select>
+                        <p class="level-help">En mode Expert, il faut déduire l'année sans indice après une mauvaise réponse.</p>
+                    </div>
+                    <div id="playerNamesContainer" class="form-group">
+                        <label>Noms des joueurs</label>
+                        <div class="player-names" id="playerNames">
+                            <input type="text" placeholder="Joueur 1" value="Joueur 1">
+                            <input type="text" placeholder="Joueur 2" value="Joueur 2">
+                        </div>
+                    </div>
+                    <button class="btn" onclick="startGame()">Commencer la partie</button>
+                </div>
+            </section>
+
+            <!-- Règles -->
+            <section class="panel panel-rules">
+                <h2>Comment on joue</h2>
+                <ol class="steps">
+                    <li>
+                        <span class="step-num">1</span>
+                        <h3>Choisissez une carte</h3>
+                        <p>Vous en avez quatre en main, trois si vous jouez à quatre, pour laisser vivre la pioche. Vous lisez l'événement, jamais la date : elle est masquée.</p>
+                    </li>
+                    <li>
+                        <span class="step-num">2</span>
+                        <h3>Placez-la sur la frise</h3>
+                        <p>Les emplacements possibles s'allument entre les cartes déjà posées. Vous cliquez là où vous pensez que l'événement s'insère.</p>
+                    </li>
+                    <li>
+                        <span class="step-num">3</span>
+                        <h3>La frise tranche</h3>
+                        <p>Ordre respecté : la carte reste, l'année se révèle. Ordre rompu : vous reprenez la carte <em>et</em> vous en piochez une autre. Premier joueur à vider sa main gagne.</p>
+                    </li>
+                </ol>
+            </section>
+
+            <!-- Contenu pédagogique -->
+            <section class="panel">
+                <h2>Ce que la frise raconte</h2>
+                <p class="panel-lead">
+                    Lues dans l'ordre, les cartes dessinent un déplacement : la science cesse de
+                    <em>parler au</em> public pour commencer à <em>discuter avec</em> lui.
+                </p>
+                <div class="themes">
+                    <article class="theme">
+                        <h3>Diffuser <span class="theme-years">1750 → 1900</span></h3>
+                        <p>Les revues savantes remplacent la correspondance privée, puis la vulgarisation prend une forme narrative et spectaculaire, Flammarion, <em>L'Astronomie populaire</em>. Le public écoute.</p>
+                    </article>
+                    <article class="theme">
+                        <h3>Contester <span class="theme-years">1968 → 1985</span></h3>
+                        <p>La science est jugée trop liée au pouvoir. Boutiques de sciences, accidents industriels, rapport Bodmer : l'autorité scientifique doit désormais se justifier.</p>
+                    </article>
+                    <article class="theme">
+                        <h3>Participer <span class="theme-years">1987 → 2007</span></h3>
+                        <p>Conférences de consensus, Eurobaromètre, axe « Science dans la Société » des programmes-cadres européens. Le public est convoqué comme interlocuteur.</p>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Sources -->
+            <section class="panel">
+                <details class="sources-details">
+                    <summary>
+                        <span class="summary-label">Sources et bibliographie</span>
+                        <span class="summary-hint">5 références de fond, 19 cartes sourcées</span>
+                    </summary>
+                    <div class="sources-body">
+                <p class="panel-lead">
+                    Chacune des 19 cartes porte un contexte, une affirmation, la preuve qui l'étaye et sa source.
+                    Le corpus s'appuie sur cinq références de fond, complétées par les textes institutionnels
+                    que les cartes commentent directement.
+                </p>
+                <ul class="sources">
+                    <li>
+                        <strong>Chavot, P. &amp; Masseran, A. (2010)</strong>. « (Re)penser les sciences et les techniques
+                        en Europe », <em>Questions de communication</em>, n°&nbsp;17.
+                        <span class="source-note">Fil directeur du jeu : l'histoire des dispositifs de culture scientifique et technique.</span>
+                    </li>
+                    <li>
+                        <strong>Callon, M., Lascoumes, P. &amp; Barthe, Y. (2001)</strong>. <em>Agir dans un monde incertain.
+                        Essai sur la démocratie technique</em>, Paris, Seuil.
+                        <span class="source-note">Controverses, contre-expertise, conférences de consensus, OGM.</span>
+                    </li>
+                    <li>
+                        <strong>Bodmer, W. (1985)</strong>. <em>The Public Understanding of Science</em>, Londres, The Royal Society.
+                        <span class="source-note">Le rapport fondateur du « modèle du déficit », et sa faille.</span>
+                    </li>
+                    <li>
+                        <strong>Commission européenne (1989)</strong>. <em>Eurobaromètre 31, Les Européens, la science
+                        et la technologie</em>, mars-avril 1989.
+                        <span class="source-note">Première mesure comparable de l'opinion européenne sur la science.</span>
+                    </li>
+                    <li>
+                        <strong>Loi n° 82-610 du 15 juillet 1982</strong> d'orientation et de programmation pour la recherche
+                        et le développement technologique de la France.
+                        <span class="source-note">Fait de la diffusion de la culture scientifique une mission légale de la recherche publique.</span>
+                    </li>
+                </ul>
+                <p class="disclaimer">
+                    Les cartes citent en outre les textes qu'elles décrivent : la Déclaration de Budapest
+                    (UNESCO &amp; CIUS, 1999), l'Agenda de Lisbonne (Conseil européen, 2000), le plan d'action
+                    « Science et société » du 6<sup>e</sup> PCRD (2002) et le programme « Science in Society »
+                    du 7<sup>e</sup> PCRD (2007). La formule de Frank Oppenheimer sur l'Exploratorium (« Personne
+                    n'a jamais été recalé au musée ») est citée telle quelle.
+                </p>
+                    </div>
+                </details>
+            </section>
+
+        </div>
+
+        <!-- Game Board -->
+        <div id="gameBoard" class="game-board hidden">
+            <div class="main-area">
+                <div class="game-header">
+                    <div class="current-player">
+                        Tour de <span class="current-player-name" id="currentPlayerName"></span>
+                    </div>
+                    <div class="players-info" id="playersInfo"></div>
+                    <div class="deck-info">
+                        📚 Pioche: <span id="deckCount">0</span> cartes
+                    </div>
+                </div>
+
+                <div class="timeline-area">
+                    <h2 class="timeline-title">Timeline Historique</h2>
+                    <div class="timeline-navigation" aria-label="Navigation dans la timeline">
+                        <button class="timeline-nav-button" type="button" onclick="scrollTimeline(-1)" aria-label="Faire défiler la timeline vers la gauche">←</button>
+                        <button class="timeline-nav-button" type="button" onclick="scrollTimeline(1)" aria-label="Faire défiler la timeline vers la droite">→</button>
+                    </div>
+                    <div class="timeline-scroll">
+                        <div class="timeline" id="timeline"></div>
+                    </div>
+                </div>
+
+                <div class="player-hand">
+                    <h3 class="hand-title">Vos cartes</h3>
+                    <div class="hand-cards" id="handCards"></div>
+                </div>
+            </div>
+
+            <div class="side-panel" id="sidePanel">
+                <div>
+                    <h3>📖 Informations</h3>
+                    <p style="color: var(--color-text-secondary); font-size: var(--font-size-sm);">Sélectionnez une carte de la timeline pour voir les détails pédagogiques.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Victory Screen -->
+        <div id="victoryScreen" class="victory-screen hidden">
+            <div class="victory-content">
+                <h2>🎉 Victoire !</h2>
+                <p class="winner-name" id="winnerName"></p>
+                <button class="btn" onclick="resetGame()">Rejouer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+// Game Data
+const CARDS_DATA = [
+    {
+        id: 1,
+        year: 1750,
+        description: "Débuts de la communication scientifique moderne",
+        context: "Au 18e siècle, la science se professionnalise. Les journaux savants et les académies deviennent les principaux canaux de diffusion, remplaçant la correspondance privée entre savants.",
+        claim: {
+            statement: "La publication devient la norme pour valider une découverte.",
+            evidence: "L'émergence de revues comme le 'Journal des sçavans' ou les 'Philosophical Transactions' (fondées en 1665) institue la publication écrite comme preuve d'antériorité et de validité.",
+            source: "Chavot & Masseran, 2010"
+        },
+        quiz: {
+            question: "Quel était le principal mode de communication scientifique avant les journaux ?",
+            options: ["Les décrets royaux", "La correspondance privée", "Les crieurs publics"],
+            answer: "La correspondance privée"
+        }
+    },
+    {
+        id: 2,
+        year: 1900,
+        description: "Vulgarisation scientifique pour le grand public",
+        context: "À la fin du 19e siècle, des auteurs comme Camille Flammarion ou Jules Verne popularisent la science à travers des récits captivants, visant un public large et non expert.",
+        claim: {
+            statement: "La vulgarisation adopte une forme narrative et spectaculaire.",
+            evidence: "Le succès de livres comme 'L'Astronomie populaire' (Flammarion, 1880) montre que la science se diffuse par le récit autant que par la démonstration.",
+            source: "Chavot & Masseran, 2010"
+        },
+        quiz: {
+            question: "Qui est un auteur emblématique de la vulgarisation à cette époque ?",
+            options: ["Louis Pasteur", "Marie Curie", "Camille Flammarion"],
+            answer: "Camille Flammarion"
+        }
+    },
+    {
+        id: 3,
+        year: 1968,
+        description: "Mouvements de Culture Scientifique et Technique (CST)",
+        context: "La contestation des années 60 s'étend à la science. Des mouvements critiquent une science jugée trop liée au pouvoir militaire et industriel, et réclament une 'science pour le peuple'.",
+        claim: {
+            statement: "La CST naît d'une remise en cause de l'autorité scientifique.",
+            evidence: "Apparition des 'boutiques de sciences', qui mettent des laboratoires au service des questions posées par des associations et des citoyens.",
+            source: "Chavot & Masseran, 2010"
+        },
+        quiz: {
+            question: "Quelle était l'une des critiques adressées à la science dans les années 60 ?",
+            options: ["Trop théorique", "Trop liée au pouvoir", "Pas assez financée"],
+            answer: "Trop liée au pouvoir"
+        }
+    },
+    {
+        id: 4,
+        year: 1969,
+        description: "Création de l'Exploratorium de San Francisco",
+        context: "Le physicien Frank Oppenheimer ouvre un musée sans vitrines, où les visiteurs manipulent eux-mêmes les dispositifs. Le modèle du 'science center' interactif est né et sera imité dans le monde entier.",
+        claim: {
+            statement: "Le visiteur cesse d'être un spectateur pour devenir un expérimentateur.",
+            evidence: "Oppenheimer résume l'esprit du lieu par sa formule restée célèbre : « Personne n'a jamais été recalé au musée. »",
+            source: "Frank Oppenheimer, Exploratorium (1969)"
+        },
+        quiz: {
+            question: "Qu'est-ce qui distingue l'Exploratorium des musées scientifiques classiques ?",
+            options: ["Les objets sont manipulables", "L'entrée est gratuite", "Il n'expose que des originaux"],
+            answer: "Les objets sont manipulables"
+        }
+    },
+    {
+        id: 5,
+        year: 1973,
+        description: "Période marquée par des accidents industriels et nucléaires",
+        context: "Le premier choc pétrolier relance le programme nucléaire français, tandis que les accidents industriels installent le risque technologique dans le débat public.",
+        claim: {
+            statement: "Le risque devient un objet de communication publique, et non plus une affaire d'ingénieurs.",
+            evidence: "Le lancement du programme électronucléaire français (plan Messmer, 1974) déclenche une contestation qui exige des comptes publics sur des choix jusque-là techniques.",
+            source: "Callon, Lascoumes & Barthe, 2001"
+        },
+        quiz: {
+            question: "Quel effet les accidents industriels ont-ils sur la communication scientifique ?",
+            options: ["Ils la rendent inutile", "Ils imposent le risque comme sujet public", "Ils la limitent aux experts"],
+            answer: "Ils imposent le risque comme sujet public"
+        }
+    },
+    {
+        id: 6,
+        year: 1978,
+        description: "Grands débats sur l'énergie nucléaire",
+        context: "La contestation du nucléaire civil s'organise. Des scientifiques eux-mêmes produisent une expertise concurrente de celle de l'État et des exploitants.",
+        claim: {
+            statement: "La contre-expertise apparaît : le savoir scientifique n'est plus d'un seul côté.",
+            evidence: "Le GSIEN (Groupement de scientifiques pour l'information sur l'énergie nucléaire), fondé en 1975, publie ses propres analyses face au discours officiel.",
+            source: "Callon, Lascoumes & Barthe, 2001"
+        },
+        quiz: {
+            question: "Qu'est-ce qu'une contre-expertise ?",
+            options: ["Un refus de la science", "Une expertise scientifique concurrente de l'officielle", "Un sondage d'opinion"],
+            answer: "Une expertise scientifique concurrente de l'officielle"
+        }
+    },
+    {
+        id: 7,
+        year: 1982,
+        description: "Loi d'orientation et de programmation pour la recherche en France",
+        context: "La loi Chevènement réorganise la recherche publique française et lui assigne explicitement une mission de diffusion de la culture scientifique et technique.",
+        claim: {
+            statement: "Diffuser la science devient une obligation légale du chercheur, pas un supplément d'âme.",
+            evidence: "La loi n° 82-610 du 15 juillet 1982 inscrit « la diffusion de la culture scientifique et technique » parmi les missions de la recherche publique.",
+            source: "Loi n° 82-610 du 15 juillet 1982"
+        },
+        quiz: {
+            question: "Qu'apporte la loi de 1982 à la culture scientifique ?",
+            options: ["Elle en fait une mission de la recherche publique", "Elle crée les musées de science", "Elle interdit la vulgarisation"],
+            answer: "Elle en fait une mission de la recherche publique"
+        }
+    },
+    {
+        id: 8,
+        year: 1985,
+        description: "Publication du Rapport Bodmer au Royaume-Uni",
+        context: "La Royal Society charge Walter Bodmer d'un rapport sur la compréhension publique de la science. Il conclut que les scientifiques ont le devoir de communiquer.",
+        claim: {
+            statement: "Le rapport installe le 'modèle du déficit' : un public ignorant qu'il faudrait informer.",
+            evidence: "Le rapport postule qu'un public mieux informé soutiendra mieux la science, un présupposé que les recherches ultérieures contesteront durement.",
+            source: "Bodmer, 1985 (The Royal Society)"
+        },
+        quiz: {
+            question: "Que suppose le 'modèle du déficit' ?",
+            options: ["Que le public manque de connaissances à combler", "Que les scientifiques doivent se taire", "Que la science est trop financée"],
+            answer: "Que le public manque de connaissances à combler"
+        }
+    },
+    {
+        id: 9,
+        year: 1986,
+        description: "Ouverture de la Cité des Sciences et de l'Industrie",
+        context: "La France se dote à La Villette d'un grand équipement de culture scientifique, inspiré du modèle interactif des science centers américains.",
+        claim: {
+            statement: "L'État investit dans des lieux, et plus seulement dans des discours.",
+            evidence: "L'ouverture de la Cité en 1986 traduit dans le bâti la mission de diffusion inscrite dans la loi de 1982.",
+            source: "Chavot & Masseran, 2010"
+        },
+        quiz: {
+            question: "De quel modèle la Cité des sciences s'inspire-t-elle ?",
+            options: ["Du cabinet de curiosités", "Du science center interactif", "De la bibliothèque savante"],
+            answer: "Du science center interactif"
+        }
+    },
+    {
+        id: 10,
+        year: 1987,
+        description: "Premières conférences de consensus en Europe",
+        context: "Le Danish Board of Technology invente un dispositif inédit : un panel de citoyens ordinaires auditionne des experts, délibère, puis rend un avis public.",
+        claim: {
+            statement: "Le public passe du statut de destinataire à celui de juge.",
+            evidence: "Le modèle danois de conférence de consensus est repris dans toute l'Europe comme instrument de démocratie technique.",
+            source: "Callon, Lascoumes & Barthe, 2001"
+        },
+        quiz: {
+            question: "Qui rend l'avis dans une conférence de consensus ?",
+            options: ["Un panel de citoyens non experts", "Un jury de prix Nobel", "Le ministère de la recherche"],
+            answer: "Un panel de citoyens non experts"
+        }
+    },
+    {
+        id: 11,
+        year: 1989,
+        description: "Premier Eurobaromètre sur la science et la technologie",
+        context: "La Commission européenne mesure pour la première fois, avec un questionnaire identique dans tous les États membres, ce que les Européens savent et pensent de la science.",
+        claim: {
+            statement: "L'opinion publique sur la science devient une donnée chiffrée, donc un objet de politique publique.",
+            evidence: "L'Eurobaromètre 31 (mars-avril 1989), « Les Européens, la science et la technologie », ouvre une série d'enquêtes comparables dans le temps.",
+            source: "Commission européenne, Eurobaromètre 31, 1989"
+        },
+        quiz: {
+            question: "Que mesure un Eurobaromètre sur la science ?",
+            options: ["Le budget des laboratoires", "Les connaissances et opinions du public", "Le nombre de publications"],
+            answer: "Les connaissances et opinions du public"
+        }
+    },
+    {
+        id: 12,
+        year: 1991,
+        description: "Création de la Fête de la Science en France",
+        context: "Le ministre de la Recherche Hubert Curien lance un rendez-vous national annuel où les laboratoires ouvrent leurs portes au public.",
+        claim: {
+            statement: "La rencontre avec les chercheurs devient un événement de masse, gratuit et récurrent.",
+            evidence: "La manifestation, née en 1991, est reconduite chaque année et essaimée dans toutes les régions.",
+            source: "Chavot & Masseran, 2010"
+        },
+        quiz: {
+            question: "Quel est le principe de la Fête de la Science ?",
+            options: ["Un concours entre laboratoires", "L'ouverture des labos au public", "Un salon réservé aux industriels"],
+            answer: "L'ouverture des labos au public"
+        }
+    },
+    {
+        id: 13,
+        year: 1992,
+        description: "Ouverture de la Cité des enfants à Paris",
+        context: "La Cité des sciences ouvre un espace conçu pour les 2-12 ans, où l'on apprend en manipulant, en jouant et en se trompant.",
+        claim: {
+            statement: "Le public enfantin devient une cible pédagogique à part entière, avec ses propres dispositifs.",
+            evidence: "Les espaces sont segmentés par tranche d'âge et fondés sur l'expérimentation libre plutôt que sur l'exposé.",
+            source: "Chavot & Masseran, 2010"
+        },
+        quiz: {
+            question: "Sur quoi repose la pédagogie de la Cité des enfants ?",
+            options: ["La manipulation et le jeu", "Les conférences magistrales", "Les manuels scolaires"],
+            answer: "La manipulation et le jeu"
+        }
+    },
+    {
+        id: 14,
+        year: 1994,
+        description: "Conférence de consensus sur les OGM",
+        context: "Le Royaume-Uni organise une conférence de consensus sur les biotechnologies végétales : un panel de citoyens interroge les experts et publie ses conclusions.",
+        claim: {
+            statement: "Les OGM deviennent le cas d'école de la controverse technoscientifique.",
+            evidence: "La National Consensus Conference on Plant Biotechnology (1994) importe le modèle danois dans un dossier scientifiquement disputé.",
+            source: "Callon, Lascoumes & Barthe, 2001"
+        },
+        quiz: {
+            question: "Pourquoi les OGM sont-ils un cas d'école ?",
+            options: ["La science y est unanime", "Le sujet mêle incertitude scientifique et choix de société", "Le sujet n'intéresse personne"],
+            answer: "Le sujet mêle incertitude scientifique et choix de société"
+        }
+    },
+    {
+        id: 15,
+        year: 1997,
+        description: "Développement de structures CST sur les OGM",
+        context: "Après l'arrivée des premiers soja et maïs transgéniques sur le marché européen, associations, médias et institutions se dotent de dispositifs d'information et de débat sur les biotechnologies.",
+        claim: {
+            statement: "La controverse crée ses propres institutions de médiation.",
+            evidence: "Le débat OGM se structure en France autour d'instances d'information et de consultation, préfigurant la conférence de citoyens de 1998.",
+            source: "Chavot & Masseran, 2010"
+        },
+        quiz: {
+            question: "Quel effet une controverse a-t-elle sur la communication scientifique ?",
+            options: ["Elle la fait disparaître", "Elle suscite des dispositifs de médiation", "Elle la réserve aux experts"],
+            answer: "Elle suscite des dispositifs de médiation"
+        }
+    },
+    {
+        id: 16,
+        year: 1999,
+        description: "Programmes de sensibilisation du public à la science",
+        context: "La Conférence mondiale sur la science, tenue à Budapest sous l'égide de l'UNESCO et du CIUS, adopte une Déclaration sur la science et l'usage du savoir scientifique.",
+        claim: {
+            statement: "La science est officiellement rattachée à des finalités sociales, pas seulement à la connaissance.",
+            evidence: "La déclaration de Budapest (1999) énonce que la science doit servir la société, la paix et le développement, et engage les États à en informer les citoyens.",
+            source: "UNESCO & CIUS, Déclaration de Budapest, 1999"
+        },
+        quiz: {
+            question: "Qu'affirme la déclaration de Budapest de 1999 ?",
+            options: ["Que la science doit servir des finalités sociales", "Que la vulgarisation est inutile", "Que la recherche doit être privatisée"],
+            answer: "Que la science doit servir des finalités sociales"
+        }
+    },
+    {
+        id: 17,
+        year: 2000,
+        description: "Adoption de l'Agenda de Lisbonne par l'Union Européenne",
+        context: "Le Conseil européen de Lisbonne fixe à l'Union l'objectif de devenir « l'économie de la connaissance la plus compétitive du monde ».",
+        claim: {
+            statement: "La communication scientifique est arrimée à un objectif de compétitivité économique.",
+            evidence: "L'Agenda de Lisbonne (mars 2000) fait de la recherche et de l'innovation un levier de croissance, ce qui oriente les financements de la culture scientifique.",
+            source: "Conseil européen de Lisbonne, 2000"
+        },
+        quiz: {
+            question: "Quel objectif l'Agenda de Lisbonne fixe-t-il ?",
+            options: ["Une économie fondée sur la connaissance", "La fermeture des musées", "L'arrêt des OGM"],
+            answer: "Une économie fondée sur la connaissance"
+        }
+    },
+    {
+        id: 18,
+        year: 2002,
+        description: "Lancement du 6ème PCRD (Programme Cadre de Recherche)",
+        context: "Le 6e programme-cadre européen s'accompagne d'un plan d'action « Science et société » qui finance explicitement le dialogue entre chercheurs et citoyens.",
+        claim: {
+            statement: "Le dialogue science-société devient une ligne budgétaire, donc une politique.",
+            evidence: "Le plan d'action « Science et société » adopté par la Commission accompagne le 6e PCRD (2002-2006).",
+            source: "Commission européenne, plan d'action Science et société, 2002"
+        },
+        quiz: {
+            question: "Qu'est-ce qu'un PCRD ?",
+            options: ["Un programme européen de financement de la recherche", "Un diplôme scientifique", "Une revue à comité de lecture"],
+            answer: "Un programme européen de financement de la recherche"
+        }
+    },
+    {
+        id: 19,
+        year: 2007,
+        description: "Lancement du 7ème PCRD avec l'axe 'Science dans la Société'",
+        context: "Le glissement sémantique est décisif : on ne parle plus de « science et société », deux entités séparées, mais de « science DANS la société ».",
+        claim: {
+            statement: "La science n'est plus un domaine extérieur qu'il faudrait rapprocher du public : elle est un fait social.",
+            evidence: "Le 7e PCRD (2007-2013) dote le programme « Science in Society » d'un budget propre pour la gouvernance, l'éthique et la participation.",
+            source: "Commission européenne, 7e PCRD, 2007"
+        },
+        quiz: {
+            question: "Que signale le passage de « science et société » à « science dans la société » ?",
+            options: ["Une simple mode terminologique", "La science est vue comme une activité sociale, pas extérieure", "Un retour au modèle du déficit"],
+            answer: "La science est vue comme une activité sociale, pas extérieure"
+        }
+    }
+];
+
+/* ============================================================
+   LES 19 ILLUSTRATIONS
+   ------------------------------------------------------------
+   Une illustration par carte, rangée par `id` (le même id que
+   dans CARDS_DATA juste au-dessus).
+
+   Comment ça marche : chaque dessin est un SVG, c'est-à-dire un
+   dessin décrit par des coordonnées plutôt que par des pixels.
+   Résultat : c'est net à n'importe quelle taille (utile au
+   vidéoprojecteur), ça pèse ~1 Ko, et ça ne télécharge rien.
+
+   `stroke="currentColor"` = « dessine avec la couleur du texte ».
+   C'est ce qui permet au dessin de s'assombrir au survol sans
+   qu'on ait à toucher au SVG : c'est le CSS qui change la couleur.
+
+   👉 Pour modifier un dessin, change son entrée ici. Rien d'autre
+      dans le fichier n'a besoin d'être touché.
+   ============================================================ */
+
+// Réglages communs à tous les dessins (évite de les répéter 19 fois).
+const SVG_OPEN = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+
+const ILLUSTRATIONS = {
+    // 1750 — La revue savante : une page qu'on écrit (publier devient la preuve).
+    1: '<path d="M8 6h13l7 7v9"/><path d="M8 6v36h11"/><path d="M21 6v7h7"/><path d="M14 20h9M14 26h6"/><path d="M44 17L30 31l-6 2 2-6 14-14z"/><path d="M36 19l4 4"/>',
+
+    // 1900 — La vulgarisation : un livre ouvert sous les étoiles (Flammarion).
+    2: '<path d="M24 17v23"/><path d="M24 17c-4-3-9-4-14-4v23c5 0 10 1 14 4"/><path d="M24 17c4-3 9-4 14-4v23c-5 0-10 1-14 4"/><path d="M33 4l1.3 3L37 8.3l-2.7 1.3L33 12.6l-1.3-3L29 8.3l2.7-1.3z" fill="currentColor" stroke="none"/><circle cx="15" cy="7" r="1.2" fill="currentColor" stroke="none"/>',
+
+    // 1968 — La contestation : une prise de parole qui porte.
+    3: '<path d="M6 19v10a2 2 0 002 2h5l10 7V10L13 17H8a2 2 0 00-2 2z"/><path d="M30 18a9 9 0 010 12"/><path d="M36 13a16 16 0 010 22"/>',
+
+    // 1969 — L'Exploratorium : la main remplace la vitrine.
+    4: '<path d="M17 27V16a2.5 2.5 0 115 0v9"/><path d="M22 25V13a2.5 2.5 0 115 0v12"/><path d="M27 25V15a2.5 2.5 0 115 0v10"/><path d="M32 25v-5a2.5 2.5 0 115 0v15a11 11 0 01-11 11h-1a11 11 0 01-8.2-3.7l-6.6-7.4a2.7 2.7 0 013.9-3.7l4 3.6"/><path d="M40 7l1.1 2.6L43.7 11l-2.6 1.1L40 14.7l-1.1-2.6L36.3 11l2.6-1.1z" fill="currentColor" stroke="none"/>',
+
+    // 1973 — L'usine, sa fumée, et le risque qui devient un sujet public.
+    5: '<path d="M4 42h40"/><path d="M6 42V18h6v9l9-6v6l9-6v21z"/><path d="M9 14c0-3 4-3 4-6"/><path d="M37 21l8 15H29z"/><path d="M37 27v3"/><circle cx="37" cy="33" r="1" fill="currentColor" stroke="none"/>',
+
+    // 1978 — La contre-expertise : le savoir n'est plus d'un seul côté.
+    6: '<path d="M5 12h17a3 3 0 013 3v7a3 3 0 01-3 3h-9l-6 4v-4H5a3 3 0 01-3-3v-7a3 3 0 013-3z"/><path d="M43 23H26a3 3 0 00-3 3v7a3 3 0 003 3h9l6 4v-4h2a3 3 0 003-3v-7a3 3 0 00-3-3z"/>',
+
+    // 1982 — La loi Chevènement : diffuser devient une obligation légale.
+    7: '<path d="M11 6h15l8 8v13"/><path d="M11 6v36h11"/><path d="M26 6v8h8"/><path d="M17 20h10M17 26h8"/><circle cx="33" cy="33" r="7"/><path d="M30 39l-1 6 4-2 4 2-1-6"/>',
+
+    // 1985 — Le « modèle du déficit » : on verse le savoir dans une tête supposée vide.
+    //         L'entonnoir au-dessus du crâne, c'est exactement le présupposé que
+    //         les recherches ultérieures démoliront. Le dessin doit le montrer.
+    8: '<path d="M12 4h24l-9 10v6h-6v-6z"/><circle cx="24" cy="33" r="8"/><path d="M11 46a13 13 0 0126 0"/><circle cx="24" cy="23.5" r="1" fill="currentColor" stroke="none"/>',
+
+    // 1986 — La Géode et la Cité : l'État investit dans des lieux, pas que des discours.
+    9: '<circle cx="18" cy="23" r="12"/><path d="M6 23h24"/><path d="M18 11c6 6 6 18 0 24M18 11c-6 6-6 18 0 24"/><path d="M2 42h44"/><path d="M34 42V25h10v17"/><path d="M37 30h4M37 36h4"/>',
+
+    // 1987 — La conférence de consensus : des citoyens autour d'une table jugent les experts.
+    10: '<circle cx="24" cy="24" r="8"/><circle cx="24" cy="8" r="3.2"/><circle cx="24" cy="40" r="3.2"/><circle cx="8" cy="24" r="3.2"/><circle cx="40" cy="24" r="3.2"/><circle cx="35.3" cy="12.7" r="3.2"/><circle cx="12.7" cy="35.3" r="3.2"/>',
+
+    // 1989 — L'Eurobaromètre : l'opinion sur la science devient un chiffre.
+    11: '<path d="M8 40h32"/><path d="M13 40V27M21 40V17M29 40V23M37 40V13"/><circle cx="17" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="24" cy="7" r="1.2" fill="currentColor" stroke="none"/><circle cx="31" cy="9" r="1.2" fill="currentColor" stroke="none"/>',
+
+    // 1991 — La Fête de la science : le laboratoire ouvre ses portes.
+    12: '<path d="M20 6v13L10 37a4 4 0 003.5 6h21A4 4 0 0038 37L28 19V6"/><path d="M17 6h14"/><path d="M14.5 31h19"/><path d="M40 8l1.1 2.6L43.7 12l-2.6 1.1L40 15.7l-1.1-2.6L36.3 12l2.6-1.1z" fill="currentColor" stroke="none"/><circle cx="7" cy="13" r="1.3" fill="currentColor" stroke="none"/>',
+
+    // 1992 — La Cité des enfants : on apprend en manipulant, en jouant, en se trompant.
+    13: '<rect x="8" y="27" width="14" height="14" rx="3"/><rect x="26" y="27" width="14" height="14" rx="3"/><rect x="17" y="9" width="14" height="14" rx="3"/>',
+
+    // 1994 — Le laboratoire : une pousse transgénique dans son éprouvette.
+    14: '<path d="M15 5v23a9 9 0 0018 0V5"/><path d="M12 5h24"/><path d="M24 37V21"/><path d="M24 24c0-5 4-9 9-9 0 5-4 9-9 9z"/><path d="M24 29c0-5-4-9-9-9 0 5 4 9 9 9z"/>',
+
+    // 1997 — La controverse sort du labo : le maïs devient un sujet dont on débat.
+    15: '<path d="M18 44V30"/><ellipse cx="18" cy="18" rx="8" ry="12"/><path d="M18 6v24"/><path d="M11 12h14M10 18h16M11 24h14"/><path d="M18 38c-5 0-9-3-10-8 5 0 9 3 10 8z"/><path d="M34 11h8a3 3 0 013 3v7a3 3 0 01-3 3h-3l-4 4v-4h-1a3 3 0 01-3-3v-7a3 3 0 013-3z"/>',
+
+    // 1999 — Budapest : la science est rattachée à des finalités sociales.
+    16: '<circle cx="24" cy="22" r="13"/><path d="M11 22h26"/><path d="M24 9c5 5 5 21 0 26M24 9c-5 5-5 21 0 26"/><path d="M12 43c4 0 7-2 8-5-4-1-7 1-8 5z"/><path d="M36 43c-4 0-7-2-8-5 4-1 7 1 8 5z"/>',
+
+    // 2000 — Lisbonne : la connaissance est arrimée à la croissance économique.
+    17: '<circle cx="13" cy="13" r="6"/><path d="M10 22h6M11 25h4"/><path d="M13 42l8-8 6 6 10-12"/><path d="M31 28h8v8"/>',
+
+    // 2002 — « Science ET société » : deux mondes SÉPARÉS, qu'un programme cherche à relier.
+    //         (À comparer volontairement avec la carte 19 juste en dessous.)
+    18: '<circle cx="11" cy="24" r="7"/><circle cx="37" cy="24" r="7"/><path d="M20 24h8"/><path d="M25 21l3 3-3 3"/><path d="M23 21l-3 3 3 3"/>',
+
+    // 2007 — « Science DANS la société » : la science est un fait social, elle est dedans.
+    //         Même dessin que 2002, mais les cercles sont imbriqués : c'est tout le glissement.
+    19: '<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="7"/><circle cx="24" cy="9" r="1.4" fill="currentColor" stroke="none"/><circle cx="37" cy="31" r="1.4" fill="currentColor" stroke="none"/><circle cx="11" cy="31" r="1.4" fill="currentColor" stroke="none"/>'
+};
+
+// Renvoie le SVG complet d'une carte. Si une carte n'a pas de dessin
+// (ça ne devrait pas arriver), on renvoie une chaîne vide plutôt que
+// de planter le jeu.
+function illustrationDe(card) {
+    const dessin = ILLUSTRATIONS[card.id];
+    if (!dessin) return '';
+    return SVG_OPEN + dessin + '</svg>';
+}
+
+// Game State
+let gameState = {
+    players: [],
+    currentPlayerIndex: 0,
+    deck: [],
+    timeline: [],
+    selectedCard: null,
+    level: 'classic'
+};
+
+// Utility Functions
+function shuffle(array) {
+    const shuffled = [...array];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+}
+
+function showMessage(text, type = 'success') {
+    const existing = document.querySelector('.message');
+    if (existing) existing.remove();
+    
+    const message = document.createElement('div');
+    message.className = `message ${type}`;
+    message.textContent = text;
+    document.body.appendChild(message);
+    
+    setTimeout(() => message.remove(), 3000);
+}
+
+// Setup Functions
+function updatePlayerNameInputs() {
+    const count = parseInt(document.getElementById('playerCount').value);
+    const container = document.getElementById('playerNames');
+    container.innerHTML = '';
+    
+    for (let i = 0; i < count; i++) {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.placeholder = `Joueur ${i + 1}`;
+        input.value = `Joueur ${i + 1}`;
+        container.appendChild(input);
+    }
+}
+
+document.getElementById('playerCount').addEventListener('change', updatePlayerNameInputs);
+
+function startGame() {
+    const playerInputs = document.querySelectorAll('#playerNames input');
+    const level = document.getElementById('gameLevel').value;
+    const players = Array.from(playerInputs).map((input, i) => ({
+        name: input.value || `Joueur ${i + 1}`,
+        hand: []
+    }));
+    
+    // Initialize deck
+    const shuffledCards = shuffle([...CARDS_DATA]);
+    
+    // Place first card on timeline
+    const firstCard = shuffledCards.pop();
+    
+    // Deal cards to players.
+    // 19 cartes au total : à 4 joueurs, 4 cartes chacun ne laisserait que 2 cartes
+    // dans la pioche, alors qu'une erreur oblige à piocher. On réduit la main pour
+    // garder une pioche vivante jusqu'à la fin.
+    const handSize = players.length >= 4 ? 3 : 4;
+    players.forEach(player => {
+        for (let i = 0; i < handSize; i++) {
+            if (shuffledCards.length > 0) {
+                player.hand.push(shuffledCards.pop());
+            }
+        }
+    });
+    
+    gameState = {
+        players,
+        currentPlayerIndex: 0,
+        deck: shuffledCards,
+        timeline: [firstCard],
+        selectedCard: null,
+        level
+    };
+    
+    document.getElementById('setupScreen').classList.add('hidden');
+    document.getElementById('gameBoard').classList.remove('hidden');
+    
+    renderGame();
+}
+
+// Render Functions
+function renderGame() {
+    renderHeader();
+    renderTimeline();
+    renderHand();
+    updateDeckCount();
+}
+
+function renderHeader() {
+    const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+    document.getElementById('currentPlayerName').textContent = currentPlayer.name;
+    
+    const playersInfo = document.getElementById('playersInfo');
+    playersInfo.innerHTML = gameState.players.map((player, index) => `
+        <div class="player-info ${index === gameState.currentPlayerIndex ? 'active' : ''}">
+            <span>${player.name}</span>
+            <span>🎴 ${player.hand.length}</span>
+        </div>
+    `).join('');
+}
+
+function renderTimeline() {
+    const timeline = document.getElementById('timeline');
+    timeline.innerHTML = '';
+    
+    // Add insertion point at the start
+    const startPoint = document.createElement('div');
+    startPoint.className = 'insertion-point';
+    startPoint.textContent = '+';
+    startPoint.onclick = () => placeCard(0);
+    timeline.appendChild(startPoint);
+    
+    // Add timeline cards
+    gameState.timeline.forEach((card, index) => {
+        const slot = document.createElement('div');
+        slot.className = 'timeline-slot';
+        
+        const cardEl = document.createElement('div');
+        cardEl.className = 'timeline-card';
+        cardEl.innerHTML = `
+            <div class="card-illu">${illustrationDe(card)}</div>
+            <div class="year">${card.year}</div>
+            <div class="description">${card.description}</div>
+        `;
+        cardEl.onclick = () => showCardDetails(card);
+        
+        slot.appendChild(cardEl);
+        timeline.appendChild(slot);
+        
+        // Add insertion point after each card
+        const point = document.createElement('div');
+        point.className = 'insertion-point';
+        point.textContent = '+';
+        point.onclick = () => placeCard(index + 1);
+        timeline.appendChild(point);
+    });
+    
+    // Highlight insertion points if a card is selected
+    if (gameState.selectedCard) {
+        document.querySelectorAll('.insertion-point').forEach(el => {
+            el.classList.add('highlight');
+        });
+    }
+}
+
+function scrollTimeline(direction) {
+    const scrollArea = document.querySelector('.timeline-scroll');
+    const distance = Math.max(scrollArea.clientWidth * 0.75, 240);
+    scrollArea.scrollBy({ left: direction * distance, behavior: 'smooth' });
+}
+
+function renderHand() {
+    const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+    const handCards = document.getElementById('handCards');
+    
+    // Le dessin est affiché AUSSI sur les cartes en main : il illustre le thème
+    // de l'événement, jamais sa date. Il ne vend donc pas la mèche — il donne
+    // juste au joueur une prise visuelle pour raisonner.
+    handCards.innerHTML = currentPlayer.hand.map((card, index) => `
+        <div class="hand-card ${gameState.selectedCard?.id === card.id ? 'selected' : ''}" onclick="selectCard(${index})">
+            <div class="card-illu">${illustrationDe(card)}</div>
+            <div class="description">${card.description}</div>
+            <div class="mystery">🤔 Année à deviner...</div>
+        </div>
+    `).join('');
+}
+
+function updateDeckCount() {
+    document.getElementById('deckCount').textContent = gameState.deck.length;
+}
+
+// Game Actions
+function selectCard(index) {
+    const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+    gameState.selectedCard = currentPlayer.hand[index];
+    renderHand();
+    renderTimeline();
+    showMessage('Choisissez une position sur la timeline', 'success');
+}
+
+function placeCard(position) {
+    if (!gameState.selectedCard) {
+        showMessage('Sélectionnez d\'abord une carte de votre main', 'error');
+        return;
+    }
+    
+    const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+    const card = gameState.selectedCard;
+    
+    // Insert card into timeline
+    gameState.timeline.splice(position, 0, card);
+    
+    // Check if placement is correct
+    const isCorrect = checkTimelineOrder();
+    
+    if (isCorrect) {
+        // Remove card from hand
+        const cardIndex = currentPlayer.hand.findIndex(c => c.id === card.id);
+        currentPlayer.hand.splice(cardIndex, 1);
+        
+        showMessage(`✅ Correct ! ${card.year} - ${card.description}`, 'success');
+        
+        // Check for victory
+        if (currentPlayer.hand.length === 0) {
+            showVictory(currentPlayer.name);
+            return;
+        }
+    } else {
+        // Remove card from timeline
+        gameState.timeline.splice(position, 1);
+        
+        const errorMessage = gameState.level === 'expert'
+            ? '❌ Incorrect ! La date reste secrète. Piochez une carte.'
+            : `❌ Incorrect ! La carte était de ${card.year}. Piochez une carte.`;
+        showMessage(errorMessage, 'error');
+        
+        // Draw a card if deck is not empty
+        if (gameState.deck.length > 0) {
+            currentPlayer.hand.push(gameState.deck.pop());
+        }
+    }
+    
+    // Clear selection and move to next player
+    gameState.selectedCard = null;
+    gameState.currentPlayerIndex = (gameState.currentPlayerIndex + 1) % gameState.players.length;
+    
+    renderGame();
+}
+
+function checkTimelineOrder() {
+    for (let i = 1; i < gameState.timeline.length; i++) {
+        if (gameState.timeline[i].year < gameState.timeline[i - 1].year) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Side Panel
+function showCardDetails(card) {
+    const sidePanel = document.getElementById('sidePanel');
+    
+    let html = `
+        <div class="side-illu">${illustrationDe(card)}</div>
+        <div>
+            <h3>📖 ${card.year} - ${card.description}</h3>
+        </div>
+    `;
+    
+    if (card.context) {
+        html += `
+            <div class="section">
+                <div class="section-title">Contexte historique</div>
+                <div class="section-content">${card.context}</div>
+            </div>
+        `;
+    }
+    
+    if (card.claim) {
+        html += `
+            <div class="section">
+                <div class="section-title">Affirmation</div>
+                <div class="section-content">${card.claim.statement}</div>
+            </div>
+            <div class="section">
+                <div class="section-title">Preuve</div>
+                <div class="section-content">${card.claim.evidence}</div>
+                <div class="section-content" style="margin-top: 8px; font-style: italic;">Source: ${card.claim.source}</div>
+            </div>
+        `;
+    }
+    
+    if (card.quiz) {
+        html += `
+            <div class="section">
+                <div class="quiz">
+                    <div class="quiz-question">${card.quiz.question}</div>
+                    <div class="quiz-options" id="quizOptions-${card.id}">
+                        ${card.quiz.options.map((option, index) => `
+                            <div class="quiz-option" onclick="answerQuiz(${card.id}, '${option}', '${card.quiz.answer}')">
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    sidePanel.innerHTML = html;
+}
+
+
+function answerQuiz(cardId, selected, correct) {
+    const container = document.getElementById(`quizOptions-${cardId}`);
+    const options = container.querySelectorAll('.quiz-option');
+    
+    options.forEach(option => {
+        option.classList.add('disabled');
+        if (option.textContent.trim() === correct) {
+            option.classList.add('correct');
+        } else if (option.textContent.trim() === selected && selected !== correct) {
+            option.classList.add('incorrect');
+        }
+    });
+    
+    if (selected === correct) {
+        showMessage('✅ Bonne réponse !', 'success');
+    } else {
+        showMessage(`❌ Mauvaise réponse. La bonne réponse était: ${correct}`, 'error');
+    }
+}
+
+// Victory
+function showVictory(winnerName) {
+    document.getElementById('winnerName').textContent = `${winnerName} a gagné !`;
+    document.getElementById('victoryScreen').classList.remove('hidden');
+}
+
+function resetGame() {
+    document.getElementById('victoryScreen').classList.add('hidden');
+    document.getElementById('gameBoard').classList.add('hidden');
+    document.getElementById('setupScreen').classList.remove('hidden');
+    gameState = {
+        players: [],
+        currentPlayerIndex: 0,
+        deck: [],
+        timeline: [],
+        selectedCard: null,
+        level: 'classic'
+    };
+}
+    </script>
+</body>
+</html>
