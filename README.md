@@ -1,4 +1,4 @@
-# CSTimeline — Histoire de la communication scientifique
+# CSTimeline, Histoire de la communication scientifique
 
 Jeu de plateau numérique **multijoueur (2 à 4 joueurs)**, inspiré du jeu *Timeline*.
 Les joueurs replacent dans l'ordre chronologique les grandes dates de l'histoire de la
@@ -49,14 +49,14 @@ niveau de finition** :
 **Conséquence concrète :** le jeu *fonctionne* parfaitement avec les 19 cartes (le
 placement chronologique marche), mais la **valeur pédagogique ne se déclenche que sur 4
 cartes sur 19**. Sur les 15 autres, le panneau de droite s'ouvre presque vide.
-Le code ne plante pas (il vérifie la présence de chaque champ avant de l'afficher) —
+Le code ne plante pas (il vérifie la présence de chaque champ avant de l'afficher), 
 c'est un manque de **contenu**, pas un bug.
 
 C'est le chantier n°1 si tu veux t'en servir sérieusement en médiation.
 
 ### Sources actuellement citées
 - Chavot & Masseran, 2010 (3 cartes)
-- Frank Oppenheimer (1 carte — Exploratorium)
+- Frank Oppenheimer (1 carte, Exploratorium)
 
 ---
 
@@ -98,12 +98,17 @@ Tout le contenu est dans le tableau `CARDS_DATA`, au début de la balise `<scrip
 
 ## Historique
 
-- **2025-11-07** — création du jeu (généré via Perplexity).
-- **2026-07-14** — extrait en projet autonome. **Nettoyage de sécurité** : le fichier
-  d'origine chargeait 3 ressources externes non désirées (2 scripts JavaScript tiers —
-  dont un hébergé sur le CDN de Discord — et une police depuis le CDN de Perplexity).
+- **2025-11-07**, création du jeu (généré via Perplexity).
+- **2026-07-14**, extrait en projet autonome. **Nettoyage de sécurité** : le fichier
+  d'origine chargeait 3 ressources externes non désirées (2 scripts JavaScript tiers, 
+  dont un hébergé sur le CDN de Discord, et une police depuis le CDN de Perplexity).
   Résidus d'injection de l'outil de génération. Tout a été supprimé : le jeu ne fait plus
   **aucun appel réseau**. La police bascule sur la police système, l'apparence est inchangée.
+- **2026-07-23** : ajout des flèches de navigation au-dessus de la frise et du **niveau
+  Expert**, où la date reste secrète après une erreur (commit `17700f8`).
+- **2026-08-09** : resynchronisation de la copie du portfolio, restée bloquée sur la version
+  du 14 juillet pendant 9 jours. Les deux ajouts ci-dessus n'étaient donc pas jouables en
+  ligne. Voir la section suivante, la recopie reste manuelle.
 
 ---
 
