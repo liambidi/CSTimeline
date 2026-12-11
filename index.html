@@ -6,7 +6,9 @@
     <title>Timeline - Histoire de la Communication Scientifique</title>
     <!-- Aucune ressource externe : ni police, ni script, ni image distante.
          Le jeu doit marcher hors ligne, en salle, par simple double-clic.
-         Si tu es tenté d'ajouter un <link> ou un <script src>, ne le fais pas. -->
+         Si tu es tenté d'ajouter un <link> ou un <script src>, ne le fais pas.
+         Seule exception, le mode « En ligne » : il parle à Firebase par de simples
+         requêtes web, et seulement après un clic sur « Créer » ou « Rejoindre ». -->
     <style>
 /* ============================================================
    Timeline, Histoire de la communication scientifique
@@ -1317,6 +1319,193 @@ input[type="text"]::placeholder { color: var(--muted-foreground); }
     .setup-screen h1 { max-width: none; }
     .panel { padding: var(--space-6) var(--space-5); }
 }
+
+/* ============================================================
+   Mode en ligne : onglets, salle d'attente, barre de partie
+   ============================================================ */
+
+.mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    background: var(--muted);
+    border-radius: var(--radius-md);
+}
+
+.mode-tab {
+    height: 40px;
+    border: none;
+    border-radius: calc(var(--radius-md) - 2px);
+    background: transparent;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.mode-tab.active {
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: var(--shadow-sm);
+}
+
+.form-panel { display: flex; flex-direction: column; gap: var(--space-5); }
+
+.bloc-title {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--foreground);
+}
+
+.separateur {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--font-size-sm);
+    color: var(--muted-foreground);
+}
+.separateur::before, .separateur::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+input.code-input {
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+}
+
+.code-affiche {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-4);
+    background: var(--muted);
+    border-radius: var(--radius-lg);
+}
+.code-label { font-size: var(--font-size-sm); color: var(--muted-foreground); }
+.code-valeur {
+    font-size: 2.75rem;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.25em;
+    padding-left: 0.25em;   /* compense l'espacement de la dernière lettre */
+    line-height: 1.1;
+}
+
+.lien-partage { display: flex; gap: var(--space-2); }
+.lien-partage input { min-width: 0; font-size: var(--font-size-sm); color: var(--muted-foreground); }
+
+.btn-petit {
+    height: 40px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--background);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--foreground);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background var(--dur) var(--ease);
+}
+.btn-petit:hover { background: var(--muted); }
+
+.btn-lien {
+    align-self: center;
+    padding: var(--space-1) var(--space-2);
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    color: var(--muted-foreground);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+.btn-lien:hover { color: var(--foreground); }
+
+.btn:disabled { opacity: 0.5; cursor: not-allowed; filter: none; box-shadow: none; }
+
+.liste-joueurs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.liste-joueurs li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-weight: var(--font-weight-medium);
+}
+
+.tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--muted-foreground);
+}
+.tag-absent { background: var(--destructive-muted); color: var(--destructive); }
+
+.reprise {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--success-border);
+    border-radius: var(--radius-lg);
+    background: var(--success-muted);
+    font-size: var(--font-size-sm);
+}
+.reprise p { margin: 0; }
+
+/* Pendant le tour d'un autre joueur, la main reste visible mais en retrait */
+.hand-cards.en-attente { opacity: 0.55; }
+
+.online-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--font-size-sm);
+    color: var(--muted-foreground);
+}
+.online-bar strong { color: var(--foreground); letter-spacing: 0.1em; }
+
+.player-info .tag { margin-left: var(--space-1); }
+
+.quiz-attente {
+    margin-top: var(--space-2);
+    font-size: var(--font-size-sm);
+    font-style: italic;
+    color: var(--muted-foreground);
+}
+
+.bandeau-reseau {
+    position: fixed;
+    bottom: var(--space-4);
+    left: 50%;
+    z-index: 60;
+    transform: translateX(-50%);
+    padding: var(--space-3) var(--space-5);
+    border: 1px solid var(--destructive-border);
+    border-radius: 999px;
+    background: var(--background);
+    box-shadow: var(--shadow-lg);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--destructive);
+}
     </style>
 </head>
 <body>
@@ -1345,6 +1534,69 @@ input[type="text"]::placeholder { color: var(--muted-foreground); }
                 </div>
 
                 <div class="setup-form">
+                    <div class="mode-tabs" role="tablist" aria-label="Façon de jouer">
+                        <button type="button" class="mode-tab active" id="ongletLocal" role="tab" aria-selected="true" onclick="choisirOnglet('local')">Sur cet écran</button>
+                        <button type="button" class="mode-tab" id="ongletEnLigne" role="tab" aria-selected="false" onclick="choisirOnglet('enligne')">En ligne</button>
+                    </div>
+
+                    <!-- Mode en ligne : chacun joue depuis son appareil -->
+                    <div id="panneauEnLigne" class="form-panel hidden" role="tabpanel">
+                        <p id="enLigneIndispo" class="level-help hidden">Le mode en ligne n'est pas configuré sur cette copie du jeu.</p>
+
+                        <div id="enLigneReprise" class="reprise hidden">
+                            <p>Tu étais dans la partie <strong id="repriseCode"></strong> sous le nom <strong id="repriseNom"></strong>.</p>
+                            <button type="button" class="btn-petit" onclick="reprendrePartie()">Reprendre cette partie</button>
+                        </div>
+
+                        <div id="enLigneAccueil" class="form-panel">
+                            <div class="form-group">
+                                <label for="enLigneNom">Ton nom</label>
+                                <input type="text" id="enLigneNom" maxlength="20" placeholder="Ton prénom" autocomplete="nickname">
+                            </div>
+
+                            <h2 class="bloc-title">Créer une partie</h2>
+                            <div class="form-group">
+                                <label for="enLigneNiveau">Niveau de jeu</label>
+                                <select id="enLigneNiveau">
+                                    <option value="classic">Classique, la date est révélée après une erreur</option>
+                                    <option value="expert">Expert, la date reste secrète après une erreur</option>
+                                </select>
+                            </div>
+                            <button type="button" class="btn" id="boutonCreer" onclick="creerPartie()">Créer la partie</button>
+
+                            <div class="separateur">ou</div>
+
+                            <h2 class="bloc-title">Rejoindre une partie</h2>
+                            <div class="form-group">
+                                <label for="enLigneCode">Code donné par l'hôte</label>
+                                <input type="text" id="enLigneCode" class="code-input" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                            </div>
+                            <button type="button" class="btn" id="boutonRejoindre" onclick="rejoindrePartie()">Rejoindre</button>
+                        </div>
+
+                        <div id="salleAttente" class="form-panel hidden">
+                            <h2 class="bloc-title">Salle d'attente</h2>
+                            <div class="code-affiche">
+                                <span class="code-label">Code de la partie</span>
+                                <span class="code-valeur" id="salleCode"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="salleLien">Lien à partager</label>
+                                <div class="lien-partage">
+                                    <input type="text" id="salleLien" readonly>
+                                    <button type="button" class="btn-petit" onclick="copierLien()">Copier</button>
+                                </div>
+                            </div>
+                            <p class="level-help" id="salleNiveau"></p>
+                            <ul class="liste-joueurs" id="salleJoueurs"></ul>
+                            <p class="level-help" id="salleConsigne"></p>
+                            <button type="button" class="btn hidden" id="boutonLancer" onclick="lancerPartie()">Lancer la partie</button>
+                            <button type="button" class="btn-lien" onclick="quitterEnLigne()">Quitter la partie</button>
+                        </div>
+                    </div>
+
+                    <!-- Mode local : tous les joueurs sur le même écran -->
+                    <div id="panneauLocal" class="form-panel" role="tabpanel">
                     <h2 class="form-title">Commencer une partie</h2>
                     <div class="form-group">
                         <label for="playerCount">Nombre de joueurs (2-4)</label>
@@ -1370,6 +1622,7 @@ input[type="text"]::placeholder { color: var(--muted-foreground); }
                         </div>
                     </div>
                     <button class="btn" onclick="startGame()">Commencer la partie</button>
+                    </div>
                 </div>
             </section>
 
@@ -1481,6 +1734,11 @@ input[type="text"]::placeholder { color: var(--muted-foreground); }
                     <div class="deck-info">
                         📚 Pioche: <span id="deckCount">0</span> cartes
                     </div>
+                    <div class="online-bar hidden" id="barreEnLigne">
+                        <span>Partie <strong id="barreCode"></strong></span>
+                        <button type="button" class="btn-petit hidden" id="boutonPasser" onclick="passerTour()">Passer son tour</button>
+                        <button type="button" class="btn-lien" onclick="quitterEnLigne()">Quitter</button>
+                    </div>
                 </div>
 
                 <div class="timeline-area">
@@ -1516,6 +1774,9 @@ input[type="text"]::placeholder { color: var(--muted-foreground); }
                 <button class="btn" onclick="resetGame()">Rejouer</button>
             </div>
         </div>
+
+        <!-- Mode en ligne : prévient quand la connexion au serveur est perdue -->
+        <div id="bandeauReseau" class="bandeau-reseau hidden" role="status">Connexion perdue, reconnexion…</div>
     </div>
 
     <script>
@@ -2024,13 +2285,16 @@ function renderHeader() {
     const currentPlayer = gameState.players[gameState.currentPlayerIndex];
     document.getElementById('currentPlayerName').textContent = currentPlayer.name;
     
+    // Les noms sont échappés : en ligne, ils sont tapés par d'autres joueurs.
     const playersInfo = document.getElementById('playersInfo');
     playersInfo.innerHTML = gameState.players.map((player, index) => `
         <div class="player-info ${index === gameState.currentPlayerIndex ? 'active' : ''}">
-            <span>${player.name}</span>
+            <span>${echapper(player.name)}${etiquettesJoueur(player)}</span>
             <span>🎴 ${player.hand.length}</span>
         </div>
     `).join('');
+
+    if (enLigne.actif) majBarreEnLigne();
 }
 
 function renderTimeline() {
@@ -2084,8 +2348,10 @@ function scrollTimeline(direction) {
 }
 
 function renderHand() {
-    const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+    // En ligne, chaque appareil montre SA main, même quand ce n'est pas son tour.
+    const currentPlayer = joueurQuiTientLaMain();
     const handCards = document.getElementById('handCards');
+    handCards.classList.toggle('en-attente', !monTour());
     
     // Le dessin est affiché AUSSI sur les cartes en main : il illustre le thème
     // de l'événement, jamais sa date. Il ne vend donc pas la mèche, il donne
@@ -2105,7 +2371,11 @@ function updateDeckCount() {
 
 // Game Actions
 function selectCard(index) {
-    const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+    if (!monTour()) {
+        showMessage(pasTonTour(), 'error');
+        return;
+    }
+    const currentPlayer = joueurQuiTientLaMain();
     gameState.selectedCard = currentPlayer.hand[index];
     renderHand();
     renderTimeline();
@@ -2113,11 +2383,21 @@ function selectCard(index) {
 }
 
 function placeCard(position) {
+    if (!monTour()) {
+        showMessage(pasTonTour(), 'error');
+        return;
+    }
     if (!gameState.selectedCard) {
         showMessage('Sélectionnez d\'abord une carte de votre main', 'error');
         return;
     }
-    
+
+    // En ligne, le coup est envoyé au serveur ; tous les écrans l'affichent ensuite.
+    if (enLigne.actif) {
+        jouerEnLigne(position);
+        return;
+    }
+
     const currentPlayer = gameState.players[gameState.currentPlayerIndex];
     const card = gameState.selectedCard;
     
@@ -2211,7 +2491,7 @@ function showCardDetails(card) {
                     <div class="quiz-question">${card.quiz.question}</div>
                     <div class="quiz-options" id="quizOptions-${card.id}">
                         ${card.quiz.options.map((option, index) => `
-                            <div class="quiz-option" onclick="answerQuiz(${card.id}, '${option}', '${card.quiz.answer}')">
+                            <div class="quiz-option" onclick="answerQuiz(${card.id}, ${index})">
                                 ${option}
                             </div>
                         `).join('')}
@@ -2222,27 +2502,48 @@ function showCardDetails(card) {
     }
     
     sidePanel.innerHTML = html;
+
+    if (enLigne.actif) completerQuizEnLigne(card);
 }
 
 
-function answerQuiz(cardId, selected, correct) {
-    const container = document.getElementById(`quizOptions-${cardId}`);
-    const options = container.querySelectorAll('.quiz-option');
-    
-    options.forEach(option => {
+// Le bouton n'envoie plus le texte de la réponse, seulement son numéro.
+// Avant, le texte était recopié dans onclick="...'L'entrée est gratuite'..." :
+// l'apostrophe cassait le code et le clic ne faisait rien.
+function answerQuiz(cardId, index) {
+    const card = carteParId(cardId);
+    if (!card || !card.quiz) return;
+    const selected = card.quiz.options[index];
+
+    // En ligne, le quiz de la carte qui vient d'être posée appartient au joueur qui l'a posée.
+    if (enLigne.actif && estQuizDuCoup(cardId)) {
+        repondreQuizEnLigne(card, selected);
+        return;
+    }
+
+    marquerQuiz(card, selected);
+    if (selected === card.quiz.answer) {
+        showMessage('✅ Bonne réponse !', 'success');
+    } else {
+        showMessage(`❌ Mauvaise réponse. La bonne réponse était: ${card.quiz.answer}`, 'error');
+    }
+}
+
+// Colore les réponses : la bonne en vert, le mauvais choix éventuel en rouge.
+function marquerQuiz(card, selected) {
+    const container = document.getElementById(`quizOptions-${card.id}`);
+    if (!container) return;   // la fiche de cette carte n'est pas affichée
+    container.querySelectorAll('.quiz-option').forEach((option, i) => {
+        const texte = card.quiz.options[i];
         option.classList.add('disabled');
-        if (option.textContent.trim() === correct) {
+        if (texte === card.quiz.answer) {
             option.classList.add('correct');
-        } else if (option.textContent.trim() === selected && selected !== correct) {
+        } else if (texte === selected) {
             option.classList.add('incorrect');
         }
     });
-    
-    if (selected === correct) {
-        showMessage('✅ Bonne réponse !', 'success');
-    } else {
-        showMessage(`❌ Mauvaise réponse. La bonne réponse était: ${correct}`, 'error');
-    }
+    const attente = document.getElementById(`quizAttente-${card.id}`);
+    if (attente) attente.remove();
 }
 
 // Victory
@@ -2252,6 +2553,10 @@ function showVictory(winnerName) {
 }
 
 function resetGame() {
+    if (enLigne.actif) {
+        quitterEnLigne();
+        return;
+    }
     document.getElementById('victoryScreen').classList.add('hidden');
     document.getElementById('gameBoard').classList.add('hidden');
     document.getElementById('setupScreen').classList.remove('hidden');
@@ -2264,6 +2569,777 @@ function resetGame() {
         level: 'classic'
     };
 }
+
+// ============================================================
+// MODE EN LIGNE
+// ------------------------------------------------------------
+// Principe : la partie vit sur Firebase, dans parties/<CODE>.
+// Chaque appareil suit cette partie en direct (EventSource) et en garde
+// une copie dans enLigne.partie. À chaque changement, la copie est
+// traduite en gameState, puis les fonctions d'affichage habituelles
+// redessinent l'écran. Seul le joueur dont c'est le tour envoie un coup.
+//
+// Aucune bibliothèque : de simples requêtes web (fetch) vers l'API REST
+// de Firebase. Rien ne part sur le réseau tant qu'on n'a pas cliqué
+// sur « Créer » ou « Rejoindre ».
+// ============================================================
+
+// Adresse de la base Firebase. Vide = mode en ligne désactivé.
+const FIREBASE_URL_OFFICIELLE = "https://cstimeline-8bbb1-default-rtdb.europe-west1.firebasedatabase.app";
+
+// Pour les tests, ?firebase=<adresse> remplace la base, mais SEULEMENT quand la page
+// est ouverte sur cet ordinateur (localhost). Un lien piégé ne peut donc pas
+// envoyer les joueurs vers une autre base.
+function adresseFirebase() {
+    const surCetOrdinateur = ['localhost', '127.0.0.1'].includes(location.hostname);
+    const remplacement = new URLSearchParams(location.search).get('firebase');
+    const adresse = (surCetOrdinateur && remplacement) ? remplacement : FIREBASE_URL_OFFICIELLE;
+    return adresse.replace(/\/+$/, '');
+}
+const FIREBASE_URL = adresseFirebase();
+
+const LETTRES_CODE = 'ABCDEFGHJKMNPQRSTUVWXYZ';   // sans O, I ni L : pas de confusion avec 0 et 1
+const FORMAT_CODE = /^[A-HJKMNP-Z]{4}$/;
+const BATTEMENT_MS = 20000;      // chaque appareil signale sa présence toutes les 20 s
+const ABSENT_APRES_MS = 45000;   // sans signal depuis 45 s, le joueur est « hors ligne »
+const HORODATAGE = { '.sv': 'timestamp' };   // Firebase le remplace par son heure à lui
+
+// sessionStorage survit au rechargement de l'onglet ; localStorage survit à sa fermeture.
+const CLE_ID = 'cstimeline-id';
+const CLE_CODE = 'cstimeline-code';
+const CLE_REPRISE = 'cstimeline-reprise';
+const CLE_NOM = 'cstimeline-nom';
+
+let enLigne = etatEnLigneVide();
+
+function etatEnLigneVide() {
+    return {
+        actif: false,          // vrai dès qu'on est dans une partie en ligne
+        code: null,            // code de 4 lettres
+        moi: null,             // identifiant de ce joueur
+        partie: null,          // copie locale de parties/<CODE>
+        flux: null,            // la connexion EventSource
+        battement: null,       // minuterie de présence
+        rafraichir: null,      // minuterie de mise à jour des badges « hors ligne »
+        dernierCoupVu: null,   // numéro du dernier coup déjà annoncé sur cet écran
+        dernierQuizVu: null,
+        dernierVuMoi: null,
+        decalage: 0,           // écart entre l'horloge de Firebase et celle de l'appareil
+        envoiEnCours: false,
+        plateauAffiche: false,
+        occupe: false          // une création ou une connexion est en cours
+    };
+}
+
+// ---------- Petits outils ----------
+
+function echapper(texte) {
+    return String(texte ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+}
+
+function carteParId(id) {
+    return CARDS_DATA.find(c => c.id === id);
+}
+
+function tirageAleatoire(nombre) {
+    const valeurs = new Uint32Array(nombre);
+    crypto.getRandomValues(valeurs);
+    return Array.from(valeurs);
+}
+
+function nouvelIdJoueur() {
+    return 'p_' + tirageAleatoire(2).map(n => n.toString(36)).join('');
+}
+
+function nouveauCode() {
+    return tirageAleatoire(4).map(n => LETTRES_CODE[n % LETTRES_CODE.length]).join('');
+}
+
+function monId() {
+    let id = sessionStorage.getItem(CLE_ID);
+    if (!id) {
+        id = nouvelIdJoueur();
+        sessionStorage.setItem(CLE_ID, id);
+    }
+    return id;
+}
+
+function lireReprise() {
+    try { return JSON.parse(localStorage.getItem(CLE_REPRISE)); }
+    catch { return null; }
+}
+
+// Une requête vers Firebase. Renvoie la réponse décodée, ou lève une erreur
+// qui porte le code HTTP (412 = le code de partie est déjà pris).
+async function firebase(methode, code, corps, entetes = {}) {
+    const reponse = await fetch(`${FIREBASE_URL}/parties/${code}.json`, {
+        method: methode,
+        headers: entetes,
+        body: corps === undefined ? undefined : JSON.stringify(corps)
+    });
+    if (!reponse.ok) {
+        const erreur = new Error(`Firebase ${reponse.status}`);
+        erreur.statut = reponse.status;
+        throw erreur;
+    }
+    return reponse.json();
+}
+
+function lienPartage(code) {
+    const url = new URL(location.href);
+    url.search = '';
+    url.hash = '';
+    const test = new URLSearchParams(location.search).get('firebase');
+    if (test) url.searchParams.set('firebase', test);
+    url.searchParams.set('partie', code);
+    return url.toString();
+}
+
+// Met (ou retire) ?partie=CODE dans la barre d'adresse, pour qu'un rechargement garde la partie.
+function majAdresse(code) {
+    try {
+        const url = new URL(location.href);
+        if (code) url.searchParams.set('partie', code);
+        else url.searchParams.delete('partie');
+        history.replaceState(null, '', url.toString());
+    } catch {
+        // Certains navigateurs refusent en ouvrant le fichier en local : sans gravité.
+    }
+}
+
+// ---------- Ce que les fonctions d'affichage demandent au mode en ligne ----------
+
+function monIndex() {
+    return gameState.players.findIndex(j => j.id === enLigne.moi);
+}
+
+// Hors ligne, c'est toujours « mon tour » : un seul écran pour tous.
+function monTour() {
+    return !enLigne.actif || gameState.currentPlayerIndex === monIndex();
+}
+
+function joueurQuiTientLaMain() {
+    if (enLigne.actif) return gameState.players[monIndex()] || { hand: [] };
+    return gameState.players[gameState.currentPlayerIndex];
+}
+
+function pasTonTour() {
+    const joueur = gameState.players[gameState.currentPlayerIndex];
+    return `Ce n'est pas ton tour : c'est à ${joueur ? joueur.name : 'un autre joueur'} de jouer.`;
+}
+
+function nomJoueur(partie, id) {
+    return partie?.joueurs?.[id]?.nom || 'Un joueur';
+}
+
+function estAbsent(joueur) {
+    return (Date.now() + enLigne.decalage) - (joueur?.vu || 0) > ABSENT_APRES_MS;
+}
+
+function etiquettesJoueur(player) {
+    if (!enLigne.actif || !player.id) return '';
+    let html = '';
+    if (player.id === enLigne.moi) html += ' <span class="tag">toi</span>';
+    else if (estAbsent(enLigne.partie?.joueurs?.[player.id])) html += ' <span class="tag tag-absent">hors ligne</span>';
+    return html;
+}
+
+// ---------- Onglets de l'écran d'accueil ----------
+
+function choisirOnglet(onglet) {
+    const enLigneChoisi = onglet === 'enligne';
+    document.getElementById('ongletLocal').classList.toggle('active', !enLigneChoisi);
+    document.getElementById('ongletEnLigne').classList.toggle('active', enLigneChoisi);
+    document.getElementById('ongletLocal').setAttribute('aria-selected', String(!enLigneChoisi));
+    document.getElementById('ongletEnLigne').setAttribute('aria-selected', String(enLigneChoisi));
+    document.getElementById('panneauLocal').classList.toggle('hidden', enLigneChoisi);
+    document.getElementById('panneauEnLigne').classList.toggle('hidden', !enLigneChoisi);
+    if (enLigneChoisi) preparerOngletEnLigne();
+}
+
+function preparerOngletEnLigne() {
+    const disponible = Boolean(FIREBASE_URL);
+    document.getElementById('enLigneIndispo').classList.toggle('hidden', disponible);
+    document.getElementById('enLigneAccueil').classList.toggle('hidden', !disponible || enLigne.actif);
+
+    const champNom = document.getElementById('enLigneNom');
+    if (!champNom.value) champNom.value = localStorage.getItem(CLE_NOM) || '';
+
+    const reprise = lireReprise();
+    const proposer = disponible && !enLigne.actif && reprise && reprise.code;
+    document.getElementById('enLigneReprise').classList.toggle('hidden', !proposer);
+    if (proposer) {
+        document.getElementById('repriseCode').textContent = reprise.code;
+        document.getElementById('repriseNom').textContent = reprise.nom;
+    }
+}
+
+function afficherVueEnLigne(vue) {
+    document.getElementById('enLigneAccueil').classList.toggle('hidden', vue !== 'accueil');
+    document.getElementById('salleAttente').classList.toggle('hidden', vue !== 'attente');
+    if (vue !== 'accueil') document.getElementById('enLigneReprise').classList.add('hidden');
+}
+
+function lireNom() {
+    const nom = document.getElementById('enLigneNom').value.trim().slice(0, 20);
+    if (!nom) {
+        showMessage('Écris d\'abord ton nom.', 'error');
+        document.getElementById('enLigneNom').focus();
+        return null;
+    }
+    localStorage.setItem(CLE_NOM, nom);
+    return nom;
+}
+
+// ---------- Créer, rejoindre, reprendre ----------
+
+async function creerPartie() {
+    if (enLigne.occupe) return;
+    const nom = lireNom();
+    if (!nom) return;
+    const niveau = document.getElementById('enLigneNiveau').value;
+    const moi = monId();
+
+    enLigne.occupe = true;
+    try {
+        // On tire un code au hasard. "if-match: null_etag" demande à Firebase de
+        // refuser (erreur 412) si ce code existe déjà : on en tire alors un autre.
+        for (let essai = 0; essai < 5; essai++) {
+            const code = nouveauCode();
+            try {
+                await firebase('PUT', code, {
+                    statut: 'attente',
+                    niveau,
+                    hote: moi,
+                    cree_le: HORODATAGE,
+                    joueurs: { [moi]: { nom, arrivee: HORODATAGE, vu: HORODATAGE } }
+                }, { 'if-match': 'null_etag' });
+                entrerDansPartie(code, nom);
+                return;
+            } catch (erreur) {
+                if (erreur.statut !== 412) throw erreur;
+            }
+        }
+        showMessage('Aucun code libre trouvé, réessaie.', 'error');
+    } catch {
+        showMessage('Impossible de créer la partie. Vérifie ta connexion Internet.', 'error');
+    } finally {
+        enLigne.occupe = false;
+    }
+}
+
+function raisonRefus(partie, moi) {
+    if (!partie || !partie.statut) return 'Aucune partie avec ce code.';
+    if (partie.statut === 'finie') return 'Cette partie est terminée.';
+    if (partie.joueurs && partie.joueurs[moi]) return null;   // il revient dans sa partie
+    if (partie.statut !== 'attente') return 'Cette partie a déjà commencé.';
+    if (Object.keys(partie.joueurs || {}).length >= 4) return 'La partie est complète (4 joueurs).';
+    return null;
+}
+
+async function rejoindrePartie() {
+    if (enLigne.occupe) return;
+    const nom = lireNom();
+    if (!nom) return;
+    const code = document.getElementById('enLigneCode').value.trim().toUpperCase();
+    if (!FORMAT_CODE.test(code)) {
+        showMessage('Le code fait 4 lettres (sans O, I ni L).', 'error');
+        return;
+    }
+
+    enLigne.occupe = true;
+    try {
+        const moi = monId();
+        const partie = await firebase('GET', code);
+        const refus = raisonRefus(partie, moi);
+        if (refus) {
+            showMessage(refus, 'error');
+            return;
+        }
+        if (!partie.joueurs || !partie.joueurs[moi]) {
+            await firebase('PATCH', code, {
+                [`joueurs/${moi}`]: { nom, arrivee: HORODATAGE, vu: HORODATAGE }
+            });
+        }
+        entrerDansPartie(code, nom);
+    } catch {
+        showMessage('Impossible de joindre le serveur. Vérifie ta connexion Internet.', 'error');
+    } finally {
+        enLigne.occupe = false;
+    }
+}
+
+// Reprendre une partie quittée en fermant l'onglet (bouton « Reprendre cette partie »).
+async function reprendrePartie() {
+    const reprise = lireReprise();
+    if (!reprise) return;
+    await revenirDansPartie(reprise.code, reprise.id);
+}
+
+// Revenir dans une partie avec un identifiant connu. Renvoie vrai si c'est réussi.
+async function revenirDansPartie(code, id) {
+    try {
+        const partie = await firebase('GET', code);
+        if (!partie || !partie.statut || partie.statut === 'finie' || !partie.joueurs?.[id]) {
+            localStorage.removeItem(CLE_REPRISE);
+            sessionStorage.removeItem(CLE_CODE);
+            showMessage('Cette partie n\'existe plus ou est terminée.', 'error');
+            preparerOngletEnLigne();
+            return false;
+        }
+        sessionStorage.setItem(CLE_ID, id);
+        entrerDansPartie(code, partie.joueurs[id].nom);
+        return true;
+    } catch {
+        showMessage('Impossible de joindre le serveur. Vérifie ta connexion Internet.', 'error');
+        return false;
+    }
+}
+
+function entrerDansPartie(code, nom) {
+    arreterMinuteries();
+    enLigne = etatEnLigneVide();
+    enLigne.actif = true;
+    enLigne.code = code;
+    enLigne.moi = monId();
+
+    sessionStorage.setItem(CLE_CODE, code);
+    localStorage.setItem(CLE_REPRISE, JSON.stringify({ code, id: enLigne.moi, nom }));
+    majAdresse(code);
+
+    afficherVueEnLigne('attente');
+    ouvrirFlux();
+    envoyerPresence();
+    enLigne.battement = setInterval(envoyerPresence, BATTEMENT_MS);
+    // Toutes les 10 s, on redessine : les badges « hors ligne » dépendent de l'heure.
+    enLigne.rafraichir = setInterval(() => { if (enLigne.partie) actualiserAffichage(); }, 10000);
+}
+
+function envoyerPresence() {
+    if (!enLigne.actif) return;
+    firebase('PATCH', enLigne.code, { [`joueurs/${enLigne.moi}/vu`]: HORODATAGE }).catch(() => {});
+}
+
+function arreterMinuteries() {
+    clearInterval(enLigne.battement);
+    clearInterval(enLigne.rafraichir);
+    if (enLigne.flux) enLigne.flux.close();
+}
+
+async function quitterEnLigne() {
+    const { code, moi, partie } = enLigne;
+    arreterMinuteries();
+    enLigne = etatEnLigneVide();
+    sessionStorage.removeItem(CLE_CODE);
+    localStorage.removeItem(CLE_REPRISE);
+    majAdresse(null);
+
+    // Retour à l'écran d'accueil
+    document.getElementById('victoryScreen').classList.add('hidden');
+    document.getElementById('gameBoard').classList.add('hidden');
+    document.getElementById('barreEnLigne').classList.add('hidden');
+    document.getElementById('bandeauReseau').classList.add('hidden');
+    document.getElementById('setupScreen').classList.remove('hidden');
+    gameState = { players: [], currentPlayerIndex: 0, deck: [], timeline: [], selectedCard: null, level: 'classic' };
+    afficherVueEnLigne('accueil');
+    choisirOnglet('enligne');
+
+    // Avant le lancement, on libère sa place. Si c'est l'hôte qui part, la partie disparaît.
+    if (code && partie && partie.statut === 'attente') {
+        const corps = partie.hote === moi ? null : { [`joueurs/${moi}`]: null };
+        try {
+            if (corps === null) await firebase('DELETE', code);
+            else await firebase('PATCH', code, corps);
+        } catch {
+            // Pas grave : la place restera marquée « hors ligne ».
+        }
+    }
+}
+
+// ---------- Suivre la partie en direct ----------
+
+function ouvrirFlux() {
+    const flux = new EventSource(`${FIREBASE_URL}/parties/${enLigne.code}.json`);
+    flux.addEventListener('put', e => recevoir('put', e.data));
+    flux.addEventListener('patch', e => recevoir('patch', e.data));
+    flux.addEventListener('cancel', () => bandeauReseau(true));
+    flux.onopen = () => bandeauReseau(false);
+    flux.onerror = () => bandeauReseau(true);   // EventSource se reconnecte tout seul
+    enLigne.flux = flux;
+}
+
+function bandeauReseau(visible) {
+    document.getElementById('bandeauReseau').classList.toggle('hidden', !visible || !enLigne.actif);
+}
+
+// Firebase envoie deux sortes de messages :
+//   put   : « remplace ce qu'il y a à tel chemin par ceci »
+//   patch : « à tel chemin, remplace seulement ces clés-là »
+function recevoir(type, texte) {
+    if (!enLigne.actif) return;
+    const { path, data } = JSON.parse(texte);
+    if (type === 'put') {
+        enLigne.partie = ecrireAuChemin(enLigne.partie, path, data);
+    } else {
+        for (const [cle, valeur] of Object.entries(data || {})) {
+            enLigne.partie = ecrireAuChemin(enLigne.partie, `${path}/${cle}`, valeur);
+        }
+    }
+    bandeauReseau(false);
+    actualiserAffichage();
+}
+
+// Écrit une valeur à un chemin comme "joueurs/p_123/vu". null efface.
+function ecrireAuChemin(racine, chemin, valeur) {
+    const morceaux = chemin.split('/').filter(Boolean);
+    if (morceaux.length === 0) return valeur ?? null;
+    const copie = (racine && typeof racine === 'object') ? racine : {};
+    let noeud = copie;
+    for (const morceau of morceaux.slice(0, -1)) {
+        if (!noeud[morceau] || typeof noeud[morceau] !== 'object') noeud[morceau] = {};
+        noeud = noeud[morceau];
+    }
+    const derniere = morceaux[morceaux.length - 1];
+    if (valeur === null) delete noeud[derniere];
+    else noeud[derniere] = valeur;
+    return copie;
+}
+
+// Redessine l'écran à partir de la copie locale de la partie.
+function actualiserAffichage() {
+    const partie = enLigne.partie;
+    if (!partie || !partie.statut) {
+        showMessage('Cette partie n\'existe plus.', 'error');
+        quitterEnLigne();
+        return;
+    }
+    majHorloge(partie);
+
+    if (partie.statut === 'attente') {
+        afficherSalleAttente(partie);
+        return;
+    }
+
+    if (!(partie.ordre || []).includes(enLigne.moi)) {
+        showMessage('La partie a commencé sans toi : 4 joueurs maximum.', 'error');
+        quitterEnLigne();
+        return;
+    }
+
+    partieVersGameState(partie);
+    if (enLigne.dernierCoupVu === null) {
+        // Première image de la partie (ou rechargement) : on ne rejoue pas les anciens coups.
+        enLigne.dernierCoupVu = partie.coup?.n || 0;
+        enLigne.dernierQuizVu = partie.quiz?.n || 0;
+    }
+    montrerPlateau();
+    renderGame();
+    annoncerCoup(partie);
+    annoncerQuiz(partie);
+    if (partie.statut === 'finie') afficherVictoireEnLigne(partie);
+}
+
+// L'horloge d'un téléphone peut avoir quelques secondes d'écart. Quand notre propre
+// signal de présence revient horodaté par Firebase, on mesure cet écart.
+function majHorloge(partie) {
+    const vu = partie.joueurs?.[enLigne.moi]?.vu;
+    if (vu && vu !== enLigne.dernierVuMoi) {
+        enLigne.dernierVuMoi = vu;
+        enLigne.decalage = vu - Date.now();
+    }
+}
+
+function joueursParArrivee(partie) {
+    return Object.entries(partie.joueurs || {})
+        .map(([id, joueur]) => ({ id, ...joueur }))
+        .sort((a, b) => (a.arrivee || 0) - (b.arrivee || 0));
+}
+
+// ---------- Salle d'attente ----------
+
+function afficherSalleAttente(partie) {
+    document.getElementById('gameBoard').classList.add('hidden');
+    document.getElementById('setupScreen').classList.remove('hidden');
+    afficherVueEnLigne('attente');
+
+    document.getElementById('salleCode').textContent = enLigne.code;
+    document.getElementById('salleLien').value = lienPartage(enLigne.code);
+    document.getElementById('salleNiveau').textContent =
+        'Niveau : ' + (partie.niveau === 'expert' ? 'Expert' : 'Classique');
+
+    const joueurs = joueursParArrivee(partie);
+    document.getElementById('salleJoueurs').innerHTML = joueurs.map(j => `
+        <li>${echapper(j.nom)}
+            ${j.id === partie.hote ? '<span class="tag">hôte</span>' : ''}
+            ${j.id === enLigne.moi ? '<span class="tag">toi</span>' : ''}
+            ${j.id !== enLigne.moi && estAbsent(j) ? '<span class="tag tag-absent">hors ligne</span>' : ''}
+        </li>
+    `).join('');
+
+    const jeSuisHote = partie.hote === enLigne.moi;
+    const bouton = document.getElementById('boutonLancer');
+    bouton.classList.toggle('hidden', !jeSuisHote);
+    bouton.disabled = joueurs.length < 2;
+    document.getElementById('salleConsigne').textContent = jeSuisHote
+        ? (joueurs.length < 2
+            ? 'Partage le code ou le lien. Il faut au moins 2 joueurs pour lancer.'
+            : `${joueurs.length} joueurs prêts. Lance quand tout le monde est là (4 maximum).`)
+        : 'L\'hôte lancera la partie quand tout le monde sera là.';
+}
+
+async function copierLien() {
+    const champ = document.getElementById('salleLien');
+    try {
+        await navigator.clipboard.writeText(champ.value);
+        showMessage('Lien copié.', 'success');
+    } catch {
+        champ.select();   // sans accès au presse-papiers, on sélectionne le texte
+        showMessage('Sélectionne le lien et copie-le à la main.', 'info');
+    }
+}
+
+// L'hôte distribue les cartes, exactement comme startGame() en mode local.
+async function lancerPartie() {
+    const partie = enLigne.partie;
+    if (!partie || partie.hote !== enLigne.moi || enLigne.occupe) return;
+    const joueurs = joueursParArrivee(partie).slice(0, 4);
+    if (joueurs.length < 2) return;
+
+    const pioche = shuffle(CARDS_DATA.map(c => c.id));
+    const frise = [pioche.pop()];
+    const tailleMain = joueurs.length >= 4 ? 3 : 4;
+    const mains = {};
+    joueurs.forEach(j => {
+        mains[j.id] = [];
+        for (let i = 0; i < tailleMain && pioche.length > 0; i++) mains[j.id].push(pioche.pop());
+    });
+
+    enLigne.occupe = true;
+    try {
+        await firebase('PATCH', enLigne.code, {
+            statut: 'en_cours',
+            ordre: joueurs.map(j => j.id),
+            tour: 0,
+            frise,
+            pioche,
+            mains,
+            coup: null,
+            quiz: null,
+            gagnant: null
+        });
+    } catch {
+        showMessage('Le lancement a échoué, réessaie.', 'error');
+    } finally {
+        enLigne.occupe = false;
+    }
+}
+
+// ---------- Pendant la partie ----------
+
+// Traduit la partie Firebase (des numéros de cartes) en gameState (des cartes complètes).
+// Firebase efface les listes vides : d'où les « || [] ».
+function partieVersGameState(partie) {
+    const ordre = partie.ordre || [];
+    const ancienneSelection = gameState.selectedCard;
+    const players = ordre.map(id => ({
+        id,
+        name: nomJoueur(partie, id),
+        hand: (partie.mains?.[id] || []).map(carteParId).filter(Boolean)
+    }));
+    const tour = (partie.tour || 0) % Math.max(players.length, 1);
+    const moi = players.find(j => j.id === enLigne.moi);
+    const maSelection = (tour === players.indexOf(moi) && ancienneSelection)
+        ? moi.hand.find(c => c.id === ancienneSelection.id) || null
+        : null;
+
+    gameState = {
+        players,
+        currentPlayerIndex: tour,
+        deck: (partie.pioche || []).map(carteParId).filter(Boolean),
+        timeline: (partie.frise || []).map(carteParId).filter(Boolean),
+        selectedCard: maSelection,
+        level: partie.niveau || 'classic'
+    };
+}
+
+function montrerPlateau() {
+    document.getElementById('setupScreen').classList.add('hidden');
+    document.getElementById('gameBoard').classList.remove('hidden');
+    document.getElementById('barreEnLigne').classList.remove('hidden');
+    if (!enLigne.plateauAffiche) {
+        enLigne.plateauAffiche = true;
+        if (monTour()) showMessage('C\'est ton tour ! Choisis une carte de ta main.', 'info');
+    }
+}
+
+function majBarreEnLigne() {
+    const partie = enLigne.partie;
+    document.getElementById('barreCode').textContent = enLigne.code;
+    const joueurDuTour = gameState.players[gameState.currentPlayerIndex];
+    const peutPasser = partie && partie.statut === 'en_cours'
+        && partie.hote === enLigne.moi
+        && joueurDuTour && joueurDuTour.id !== enLigne.moi
+        && estAbsent(partie.joueurs?.[joueurDuTour.id]);
+    document.getElementById('boutonPasser').classList.toggle('hidden', !peutPasser);
+}
+
+// Même règle que placeCard() en mode local, mais le résultat est envoyé à Firebase.
+// L'affichage (message, fiche) arrive ensuite par le flux, sur tous les écrans à la fois.
+async function jouerEnLigne(position) {
+    if (enLigne.envoiEnCours) return;
+    const partie = enLigne.partie;
+    const moi = enLigne.moi;
+    const card = gameState.selectedCard;
+
+    const frise = (partie.frise || []).slice();
+    let main = (partie.mains?.[moi] || []).slice();
+    const pioche = (partie.pioche || []).slice();
+
+    frise.splice(position, 0, card.id);
+    const bien = frise.every((id, i) => i === 0 || carteParId(id).year >= carteParId(frise[i - 1]).year);
+    if (bien) {
+        main = main.filter(id => id !== card.id);
+    } else {
+        frise.splice(position, 1);
+        if (pioche.length > 0) main.push(pioche.pop());
+    }
+
+    const coup = { n: (partie.coup?.n || 0) + 1, joueur: moi, carte: card.id, bien };
+    const maj = { frise, pioche, [`mains/${moi}`]: main, coup, quiz: null };
+    if (bien && main.length === 0) {
+        maj.statut = 'finie';
+        maj.gagnant = moi;
+    } else {
+        maj.tour = ((partie.tour || 0) + 1) % (partie.ordre || []).length;
+    }
+
+    enLigne.envoiEnCours = true;
+    gameState.selectedCard = null;
+    try {
+        await firebase('PATCH', enLigne.code, maj);
+    } catch {
+        showMessage('Le coup n\'a pas pu être envoyé, réessaie.', 'error');
+        actualiserAffichage();   // on revient à l'état du serveur
+    } finally {
+        enLigne.envoiEnCours = false;
+    }
+}
+
+// Annonce un nouveau coup sur cet écran, une seule fois par coup.
+function annoncerCoup(partie) {
+    const coup = partie.coup;
+    if (!coup || coup.n <= enLigne.dernierCoupVu) return;
+    enLigne.dernierCoupVu = coup.n;
+
+    const card = carteParId(coup.carte);
+    if (!card) return;
+    const cEstMoi = coup.joueur === enLigne.moi;
+    const auteur = cEstMoi ? '' : `${nomJoueur(partie, coup.joueur)} : `;
+
+    if (coup.bien) {
+        showMessage(`${auteur}✅ Correct ! ${card.year} - ${card.description}`, 'success');
+        showCardDetails(card);   // la fiche s'ouvre sur tous les écrans
+    } else {
+        const date = gameState.level === 'expert' ? 'La date reste secrète.' : `La carte était de ${card.year}.`;
+        showMessage(`${auteur}❌ Incorrect ! ${date}${cEstMoi ? ' Tu pioches une carte.' : ''}`, 'error');
+    }
+
+    if (partie.statut === 'en_cours' && monTour()) {
+        setTimeout(() => {
+            if (enLigne.actif && monTour()) showMessage('C\'est ton tour !', 'info');
+        }, 3200);
+    }
+}
+
+function estQuizDuCoup(cardId) {
+    const coup = enLigne.partie?.coup;
+    return Boolean(coup && coup.bien && coup.carte === cardId);
+}
+
+function repondreQuizEnLigne(card, selected) {
+    const partie = enLigne.partie;
+    if (partie.quiz && partie.quiz.n === partie.coup.n) return;   // déjà répondu
+    if (partie.coup.joueur !== enLigne.moi) {
+        showMessage(`C'est ${nomJoueur(partie, partie.coup.joueur)} qui répond à ce quiz.`, 'error');
+        return;
+    }
+    firebase('PATCH', enLigne.code, {
+        quiz: { n: partie.coup.n, choix: selected, juste: selected === card.quiz.answer }
+    }).catch(() => showMessage('La réponse n\'a pas pu être envoyée, réessaie.', 'error'));
+}
+
+// Quand la fiche du dernier coup s'affiche : réponse déjà donnée, ou « Marie répond… ».
+function completerQuizEnLigne(card) {
+    const partie = enLigne.partie;
+    if (!card.quiz || !estQuizDuCoup(card.id)) return;
+    if (partie.quiz && partie.quiz.n === partie.coup.n) {
+        marquerQuiz(card, partie.quiz.choix);
+    } else if (partie.coup.joueur !== enLigne.moi) {
+        const options = document.getElementById(`quizOptions-${card.id}`);
+        if (options) {
+            options.insertAdjacentHTML('afterend',
+                `<div class="quiz-attente" id="quizAttente-${card.id}">${echapper(nomJoueur(partie, partie.coup.joueur))} répond au quiz…</div>`);
+        }
+    }
+}
+
+function annoncerQuiz(partie) {
+    const quiz = partie.quiz;
+    if (!quiz || !partie.coup || quiz.n !== partie.coup.n) return;
+    const card = carteParId(partie.coup.carte);
+    if (!card || !card.quiz) return;
+    marquerQuiz(card, quiz.choix);
+    if (quiz.n <= enLigne.dernierQuizVu) return;
+    enLigne.dernierQuizVu = quiz.n;
+    const qui = partie.coup.joueur === enLigne.moi ? '' : `${nomJoueur(partie, partie.coup.joueur)} : `;
+    if (quiz.juste) showMessage(`${qui}✅ Bonne réponse au quiz !`, 'success');
+    else showMessage(`${qui}❌ Mauvaise réponse au quiz. La bonne réponse était : ${card.quiz.answer}`, 'error');
+}
+
+// L'hôte peut sauter le tour d'un joueur parti (téléphone éteint, onglet fermé).
+async function passerTour() {
+    const partie = enLigne.partie;
+    if (!partie || partie.hote !== enLigne.moi) return;
+    try {
+        await firebase('PATCH', enLigne.code, { tour: ((partie.tour || 0) + 1) % (partie.ordre || []).length });
+    } catch {
+        showMessage('Impossible de passer le tour, réessaie.', 'error');
+    }
+}
+
+function afficherVictoireEnLigne(partie) {
+    const ecran = document.getElementById('victoryScreen');
+    if (!ecran.classList.contains('hidden')) return;
+    document.getElementById('winnerName').textContent = partie.gagnant === enLigne.moi
+        ? 'Tu as gagné !'
+        : `${nomJoueur(partie, partie.gagnant)} a gagné !`;
+    ecran.classList.remove('hidden');
+    localStorage.removeItem(CLE_REPRISE);   // plus rien à reprendre
+    arreterMinuteries();
+}
+
+// ---------- Au chargement de la page ----------
+
+(function demarrerEnLigne() {
+    const code = (new URLSearchParams(location.search).get('partie') || '').toUpperCase();
+    const codeSession = sessionStorage.getItem(CLE_CODE);
+    const idSession = sessionStorage.getItem(CLE_ID);
+
+    // Onglet rechargé en pleine partie : on y retourne sans rien demander.
+    if (FIREBASE_URL && codeSession && idSession) {
+        choisirOnglet('enligne');
+        revenirDansPartie(codeSession, idSession);
+        return;
+    }
+    // Lien de partage ?partie=ABCD : onglet « En ligne », code déjà rempli.
+    if (FORMAT_CODE.test(code)) {
+        choisirOnglet('enligne');
+        document.getElementById('enLigneCode').value = code;
+        document.getElementById('enLigneNom').focus();
+    }
+})();
     </script>
 </body>
 </html>

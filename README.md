@@ -23,15 +23,62 @@ ordinateur, y compris sans connexion (utile en salle de formation).
 
 ---
 
+## Jouer en ligne, chacun sur son appareil
+
+L'écran d'accueil a deux onglets :
+
+- **Sur cet écran** : le mode d'origine, tous les joueurs sur le même appareil. Il reste
+  100 % hors ligne.
+- **En ligne** : chacun joue depuis son ordinateur ou son téléphone.
+  1. L'hôte tape son nom, choisit le niveau et clique sur **Créer la partie**. Un code de
+     4 lettres s'affiche (sans O, I ni L, pour éviter les confusions), avec un lien à partager.
+  2. Les autres ouvrent le lien, ou tapent le code, puis cliquent sur **Rejoindre**.
+  3. L'hôte clique sur **Lancer la partie** (2 à 4 joueurs).
+  4. Chacun voit la frise et **sa propre main**. Quand une carte est bien posée, la fiche
+     s'ouvre chez tout le monde ; seul le joueur qui l'a posée répond au quiz.
+  5. Un téléphone qui se met en veille ou une page rechargée retrouve sa place. Un joueur
+     parti depuis plus de 45 s apparaît « hors ligne », et l'hôte peut **passer son tour**.
+
+**Ce qu'il faut savoir :**
+
+- Le mode en ligne a besoin d'Internet et d'une adresse web : sur un téléphone, on ne peut
+  pas double-cliquer sur un fichier. Le jeu doit donc être publié (Netlify).
+- Les parties sont stockées sur **Firebase Realtime Database**, projet `cstimeline-8bbb1`,
+  offre gratuite Spark (100 appareils connectés en même temps), base en Belgique.
+  L'adresse est la constante `FIREBASE_URL_OFFICIELLE` dans `index.html`.
+- Aucune bibliothèque n'est chargée : le jeu parle à Firebase par de simples requêtes web.
+- **Limites assumées** : pas de comptes, donc quiconque connaît un code peut modifier cette
+  partie ; et un élève curieux peut lire les années dans le code de la page (c'était déjà
+  le cas). Les parties terminées restent dans la base, quelques Ko chacune.
+- Les règles de sécurité Firebase (à coller dans l'onglet *Règles* de la console) sont
+  dans `docs/superpowers/specs/2026-12-11-multijoueur-en-ligne-design.md`, section 9.
+  **Ne jamais passer la base en « mode test »** : ces règles-là expirent seules après 30 jours.
+
+### Tester sans toucher à la vraie base
+
+```bash
+python tests/faux_firebase.py
+```
+
+Puis ouvrir `http://127.0.0.1:8765/?firebase=http://127.0.0.1:8765`. Ce faux serveur imite
+Firebase en mémoire (tout est perdu à l'arrêt). Pour jouer à deux sur le même ordinateur,
+ouvrir le second joueur dans une **fenêtre de navigation privée** : deux onglets normaux
+partagent la même mémoire de « reprise de partie ».
+
+---
+
 ## Comment ça marche (les règles)
 
 1. On choisit le nombre de joueurs (2 à 4) et leurs noms.
 2. Une carte est posée au centre pour démarrer la frise.
 3. Chaque joueur reçoit 4 cartes. **L'année est cachée** sur les cartes en main.
 4. À son tour, un joueur choisit une carte et l'insère à un endroit de la frise.
-   - **Bien placée** → la carte reste, l'année se révèle, le panneau de droite s'ouvre
-     (contexte historique, affirmation + preuve + source, et parfois un quiz).
-   - **Mal placée** → la carte est défaussée et le joueur en repioche une.
+   - **Bien placée** → la carte reste dans la frise et son année se révèle. Un clic
+     sur une carte de la frise ouvre sa fiche (contexte historique, affirmation +
+     preuve + source, et parfois un quiz). En ligne, la fiche s'ouvre toute seule
+     sur tous les écrans.
+   - **Mal placée** → la carte revient dans la main du joueur, qui pioche en plus
+     une carte (s'il en reste). Chaque erreur fait donc grossir sa main d'une carte.
 5. Le premier joueur à n'avoir plus de cartes en main gagne.
 
 ---
@@ -113,6 +160,9 @@ Tout le contenu est dans le tableau `CARDS_DATA`, au début de la balise `<scrip
   sur un seul écran dès 1280×720, sans défilement. La main passe sur une rangée de cartes
   compactes, et la pastille devient « Année ? ». Le mobile est inchangé.
   **Pas encore recopié dans le portfolio.**
+- **2026-12-11** : **mode en ligne** (voir plus haut), via Firebase. Au passage, correction
+  d'un bug des quiz : un choix contenant une apostrophe (« L'entrée est gratuite ») cassait
+  le bouton, et le clic ne faisait rien. Chacun des 19 quiz avait au moins un bouton cassé.
 
 ---
 
