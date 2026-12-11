@@ -109,6 +109,10 @@ Tout le contenu est dans le tableau `CARDS_DATA`, au début de la balise `<scrip
 - **2026-08-09** : resynchronisation de la copie du portfolio, restée bloquée sur la version
   du 14 juillet pendant 9 jours. Les deux ajouts ci-dessus n'étaient donc pas jouables en
   ligne. Voir la section suivante, la recopie reste manuelle.
+- **2026-12-11** : sur ordinateur (plus de 1100 px de large), la frise et la main tiennent
+  sur un seul écran dès 1280×720, sans défilement. La main passe sur une rangée de cartes
+  compactes, et la pastille devient « Année ? ». Le mobile est inchangé.
+  **Pas encore recopié dans le portfolio.**
 
 ---
 

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
@@ -9,13 +9,13 @@
          Si tu es tenté d'ajouter un <link> ou un <script src>, ne le fais pas. -->
     <style>
 /* ============================================================
-   Timeline — Histoire de la communication scientifique
+   Timeline, Histoire de la communication scientifique
    Design : shadcn/ui (thème zinc, clair) porté en CSS vanilla.
    Tokens, rayons, surfaces muted/accent, cascade d'entrée.
    ============================================================ */
 
 :root {
-    /* Tokens shadcn — thème zinc */
+    /* Tokens shadcn, thème zinc */
     --background:            #ffffff;
     --foreground:            #09090b;
     --card:                  #ffffff;
@@ -69,7 +69,7 @@
     --space-4: 16px; --space-5: 24px; --space-6: 32px;
     --space-7: 48px; --space-8: 64px;
 
-    /* Rayons — l'ADN visuel de shadcn */
+    /* Rayons, l'ADN visuel de shadcn */
     --radius-sm:  6px;
     --radius-md:  8px;
     --radius-lg:  12px;
@@ -127,7 +127,7 @@ h1, h2, h3 {
     color: transparent;
 }
 
-/* Cascade d'entrée — remplace les motion.div */
+/* Cascade d'entrée, remplace les motion.div */
 @keyframes rise {
     from { opacity: 0; transform: translateY(20px); }
     to   { opacity: 1; transform: none; }
@@ -135,7 +135,7 @@ h1, h2, h3 {
 .rise { animation: rise 600ms var(--ease) both; }
 
 /* ============================================================
-   Écran d'accueil — panneau accent arrondi, hero centré
+   Écran d'accueil, panneau accent arrondi, hero centré
    ============================================================ */
 
 .setup-screen {
@@ -205,7 +205,7 @@ h1, h2, h3 {
 
 .player-names { display: flex; flex-direction: column; gap: var(--space-2); }
 
-/* Input / Select — h-10, rounded-md, ring au focus */
+/* Input / Select, h-10, rounded-md, ring au focus */
 input[type="text"], select {
     height: 40px;
     width: 100%;
@@ -237,7 +237,7 @@ input[type="text"]:focus, select:focus {
 input[type="text"]::placeholder { color: var(--muted-foreground); }
 
 /* ============================================================
-   Bouton — gradient primary, ombre qui se lève au survol
+   Bouton, gradient primary, ombre qui se lève au survol
    ============================================================ */
 
 .btn {
@@ -323,7 +323,7 @@ input[type="text"]::placeholder { color: var(--muted-foreground); }
     margin-left: auto;
 }
 
-/* Pastilles joueurs — secondary → primary quand actif */
+/* Pastilles joueurs, secondary → primary quand actif */
 .player-info {
     display: flex;
     align-items: center;
@@ -446,7 +446,7 @@ input[type="text"]::placeholder { color: var(--muted-foreground); }
    dans le HTML (champ `illustration` de CARDS_DATA).
 
    Pourquoi du SVG et pas des images ? Trois raisons :
-   1. Le fichier reste autonome — aucune image à télécharger,
+   1. Le fichier reste autonome, aucune image à télécharger,
       le jeu marche hors ligne en salle.
    2. C'est léger : ~1 Ko par dessin au lieu de ~120 Ko par photo.
    3. C'est honnête : un pictogramme ne peut pas être pris pour
@@ -499,7 +499,7 @@ input[type="text"]::placeholder { color: var(--muted-foreground); }
     height: 56px;
 }
 
-/* Carte timeline — rounded-3xl, badge ↗ en bas à droite */
+/* Carte timeline, rounded-3xl, badge ↗ en bas à droite */
 .timeline-card {
     position: relative;
     display: flex;
@@ -684,6 +684,9 @@ input[type="text"]::placeholder { color: var(--muted-foreground); }
     background: var(--muted);
     border-radius: 999px;
 }
+
+/* La pastille est en flex : l'espace avant « à deviner » sauterait, on le remet en marge */
+.hand-card .mystery-detail { margin-left: 0.3em; }
 
 .hand-card.selected .mystery {
     color: var(--primary-foreground);
@@ -895,6 +898,63 @@ input[type="text"]::placeholder { color: var(--muted-foreground); }
     .side-panel { position: static; max-height: none; }
 }
 
+/* Ordinateur : la frise et la main tiennent sur un seul écran, dès 1366×768.
+   On resserre les marges, on met le titre et les flèches sur la même ligne,
+   on réduit un peu les cartes de la frise et on aligne la main sur une rangée
+   (le dessin devient une petite icône à gauche du texte).
+   Le panneau de lecture à droite garde sa largeur. */
+@media (min-width: 1101px) {
+    body { padding: var(--space-4) var(--space-4); }
+    .main-area { gap: var(--space-4); }
+    .side-panel { top: var(--space-4); max-height: calc(100dvh - var(--space-6)); }
+
+    .game-header { padding: var(--space-3) var(--space-5); }
+
+    /* Titre à gauche, flèches à droite, frise en dessous sur toute la largeur */
+    .timeline-area {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto 1fr;   /* titre collé en haut, la frise prend le reste */
+        align-items: center;
+        gap: var(--space-2) 0;
+        padding: var(--space-5) 0 var(--space-3);
+    }
+    .timeline-scroll { grid-column: 1 / -1; align-self: center; padding-top: var(--space-3); padding-bottom: var(--space-3); }
+
+    .timeline { min-height: 200px; }
+    .timeline-card { width: 190px; min-height: 196px; padding: var(--space-4); gap: var(--space-2); }
+    .timeline-card .card-illu { height: 48px; }
+    .timeline-card .card-illu svg { width: 28px; height: 28px; }
+    .timeline-card::after { width: 30px; height: 30px; }
+
+    /* Main : une seule rangée de cartes compactes */
+    .player-hand { gap: var(--space-3); padding: var(--space-4) var(--space-5) var(--space-5); }
+    .hand-cards { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--space-3); }
+    /* Icône et étiquette « Année à deviner » en haut, description pleine largeur dessous :
+       à 1280 px de large une carte ne fait que ~185 px, le texte a besoin de toute la place. */
+    .hand-card {
+        display: grid;
+        grid-template-columns: 34px minmax(0, 1fr);
+        grid-template-areas: "illu chip" "desc desc";
+        align-items: center;
+        align-content: start;
+        gap: var(--space-3) var(--space-2);
+        min-height: 0;
+        padding: var(--space-4);
+    }
+    .hand-card .card-illu { grid-area: illu; width: 34px; height: 34px; border-radius: var(--radius-md); }
+    .hand-card .card-illu svg { width: 20px; height: 20px; }
+    .hand-card .description { grid-area: desc; font-size: var(--font-size-sm); line-height: 1.35; }
+    .hand-card .mystery { grid-area: chip; justify-self: start; min-width: 0; white-space: nowrap; }
+    /* Sur ordinateur la pastille dit « Année ? » : « Année à deviner... » ne tient pas
+       sur une ligne à côté de l'icône. Le texte complet reste lu par les lecteurs d'écran. */
+    .hand-card .mystery-detail {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip-path: inset(50%); white-space: nowrap;
+    }
+    .hand-card .mystery::after { content: "\00a0?"; content: "\00a0?" / ""; }   /* espace insécable */
+}
+
 @media (max-width: 640px) {
     body { padding: var(--space-3) var(--space-3) var(--space-6); }
     .setup-screen { padding: var(--space-6) var(--space-4); border-radius: var(--radius-xl); }
@@ -915,7 +975,7 @@ input[type="text"]::placeholder { color: var(--muted-foreground); }
 }
 
 /* ============================================================
-   LANDING PAGE — présentation, règles, démo, sources
+   LANDING PAGE, présentation, règles, démo, sources
    (redéfinit .setup-screen : conteneur de page, plus panneau)
    ============================================================ */
 
@@ -1297,8 +1357,8 @@ input[type="text"]::placeholder { color: var(--muted-foreground); }
                     <div class="form-group">
                         <label for="gameLevel">Niveau de jeu</label>
                         <select id="gameLevel">
-                            <option value="classic">Classique — la date est révélée après une erreur</option>
-                            <option value="expert">Expert — la date reste secrète après une erreur</option>
+                            <option value="classic">Classique, la date est révélée après une erreur</option>
+                            <option value="expert">Expert, la date reste secrète après une erreur</option>
                         </select>
                         <p class="level-help">En mode Expert, il faut déduire l'année sans indice après une mauvaise réponse.</p>
                     </div>
@@ -1790,64 +1850,64 @@ const CARDS_DATA = [
 const SVG_OPEN = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
 
 const ILLUSTRATIONS = {
-    // 1750 — La revue savante : une page qu'on écrit (publier devient la preuve).
+    // 1750, La revue savante : une page qu'on écrit (publier devient la preuve).
     1: '<path d="M8 6h13l7 7v9"/><path d="M8 6v36h11"/><path d="M21 6v7h7"/><path d="M14 20h9M14 26h6"/><path d="M44 17L30 31l-6 2 2-6 14-14z"/><path d="M36 19l4 4"/>',
 
-    // 1900 — La vulgarisation : un livre ouvert sous les étoiles (Flammarion).
+    // 1900, La vulgarisation : un livre ouvert sous les étoiles (Flammarion).
     2: '<path d="M24 17v23"/><path d="M24 17c-4-3-9-4-14-4v23c5 0 10 1 14 4"/><path d="M24 17c4-3 9-4 14-4v23c-5 0-10 1-14 4"/><path d="M33 4l1.3 3L37 8.3l-2.7 1.3L33 12.6l-1.3-3L29 8.3l2.7-1.3z" fill="currentColor" stroke="none"/><circle cx="15" cy="7" r="1.2" fill="currentColor" stroke="none"/>',
 
-    // 1968 — La contestation : une prise de parole qui porte.
+    // 1968, La contestation : une prise de parole qui porte.
     3: '<path d="M6 19v10a2 2 0 002 2h5l10 7V10L13 17H8a2 2 0 00-2 2z"/><path d="M30 18a9 9 0 010 12"/><path d="M36 13a16 16 0 010 22"/>',
 
-    // 1969 — L'Exploratorium : la main remplace la vitrine.
+    // 1969, L'Exploratorium : la main remplace la vitrine.
     4: '<path d="M17 27V16a2.5 2.5 0 115 0v9"/><path d="M22 25V13a2.5 2.5 0 115 0v12"/><path d="M27 25V15a2.5 2.5 0 115 0v10"/><path d="M32 25v-5a2.5 2.5 0 115 0v15a11 11 0 01-11 11h-1a11 11 0 01-8.2-3.7l-6.6-7.4a2.7 2.7 0 013.9-3.7l4 3.6"/><path d="M40 7l1.1 2.6L43.7 11l-2.6 1.1L40 14.7l-1.1-2.6L36.3 11l2.6-1.1z" fill="currentColor" stroke="none"/>',
 
-    // 1973 — L'usine, sa fumée, et le risque qui devient un sujet public.
+    // 1973, L'usine, sa fumée, et le risque qui devient un sujet public.
     5: '<path d="M4 42h40"/><path d="M6 42V18h6v9l9-6v6l9-6v21z"/><path d="M9 14c0-3 4-3 4-6"/><path d="M37 21l8 15H29z"/><path d="M37 27v3"/><circle cx="37" cy="33" r="1" fill="currentColor" stroke="none"/>',
 
-    // 1978 — La contre-expertise : le savoir n'est plus d'un seul côté.
+    // 1978, La contre-expertise : le savoir n'est plus d'un seul côté.
     6: '<path d="M5 12h17a3 3 0 013 3v7a3 3 0 01-3 3h-9l-6 4v-4H5a3 3 0 01-3-3v-7a3 3 0 013-3z"/><path d="M43 23H26a3 3 0 00-3 3v7a3 3 0 003 3h9l6 4v-4h2a3 3 0 003-3v-7a3 3 0 00-3-3z"/>',
 
-    // 1982 — La loi Chevènement : diffuser devient une obligation légale.
+    // 1982, La loi Chevènement : diffuser devient une obligation légale.
     7: '<path d="M11 6h15l8 8v13"/><path d="M11 6v36h11"/><path d="M26 6v8h8"/><path d="M17 20h10M17 26h8"/><circle cx="33" cy="33" r="7"/><path d="M30 39l-1 6 4-2 4 2-1-6"/>',
 
-    // 1985 — Le « modèle du déficit » : on verse le savoir dans une tête supposée vide.
+    // 1985, Le « modèle du déficit » : on verse le savoir dans une tête supposée vide.
     //         L'entonnoir au-dessus du crâne, c'est exactement le présupposé que
     //         les recherches ultérieures démoliront. Le dessin doit le montrer.
     8: '<path d="M12 4h24l-9 10v6h-6v-6z"/><circle cx="24" cy="33" r="8"/><path d="M11 46a13 13 0 0126 0"/><circle cx="24" cy="23.5" r="1" fill="currentColor" stroke="none"/>',
 
-    // 1986 — La Géode et la Cité : l'État investit dans des lieux, pas que des discours.
+    // 1986, La Géode et la Cité : l'État investit dans des lieux, pas que des discours.
     9: '<circle cx="18" cy="23" r="12"/><path d="M6 23h24"/><path d="M18 11c6 6 6 18 0 24M18 11c-6 6-6 18 0 24"/><path d="M2 42h44"/><path d="M34 42V25h10v17"/><path d="M37 30h4M37 36h4"/>',
 
-    // 1987 — La conférence de consensus : des citoyens autour d'une table jugent les experts.
+    // 1987, La conférence de consensus : des citoyens autour d'une table jugent les experts.
     10: '<circle cx="24" cy="24" r="8"/><circle cx="24" cy="8" r="3.2"/><circle cx="24" cy="40" r="3.2"/><circle cx="8" cy="24" r="3.2"/><circle cx="40" cy="24" r="3.2"/><circle cx="35.3" cy="12.7" r="3.2"/><circle cx="12.7" cy="35.3" r="3.2"/>',
 
-    // 1989 — L'Eurobaromètre : l'opinion sur la science devient un chiffre.
+    // 1989, L'Eurobaromètre : l'opinion sur la science devient un chiffre.
     11: '<path d="M8 40h32"/><path d="M13 40V27M21 40V17M29 40V23M37 40V13"/><circle cx="17" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="24" cy="7" r="1.2" fill="currentColor" stroke="none"/><circle cx="31" cy="9" r="1.2" fill="currentColor" stroke="none"/>',
 
-    // 1991 — La Fête de la science : le laboratoire ouvre ses portes.
+    // 1991, La Fête de la science : le laboratoire ouvre ses portes.
     12: '<path d="M20 6v13L10 37a4 4 0 003.5 6h21A4 4 0 0038 37L28 19V6"/><path d="M17 6h14"/><path d="M14.5 31h19"/><path d="M40 8l1.1 2.6L43.7 12l-2.6 1.1L40 15.7l-1.1-2.6L36.3 12l2.6-1.1z" fill="currentColor" stroke="none"/><circle cx="7" cy="13" r="1.3" fill="currentColor" stroke="none"/>',
 
-    // 1992 — La Cité des enfants : on apprend en manipulant, en jouant, en se trompant.
+    // 1992, La Cité des enfants : on apprend en manipulant, en jouant, en se trompant.
     13: '<rect x="8" y="27" width="14" height="14" rx="3"/><rect x="26" y="27" width="14" height="14" rx="3"/><rect x="17" y="9" width="14" height="14" rx="3"/>',
 
-    // 1994 — Le laboratoire : une pousse transgénique dans son éprouvette.
+    // 1994, Le laboratoire : une pousse transgénique dans son éprouvette.
     14: '<path d="M15 5v23a9 9 0 0018 0V5"/><path d="M12 5h24"/><path d="M24 37V21"/><path d="M24 24c0-5 4-9 9-9 0 5-4 9-9 9z"/><path d="M24 29c0-5-4-9-9-9 0 5 4 9 9 9z"/>',
 
-    // 1997 — La controverse sort du labo : le maïs devient un sujet dont on débat.
+    // 1997, La controverse sort du labo : le maïs devient un sujet dont on débat.
     15: '<path d="M18 44V30"/><ellipse cx="18" cy="18" rx="8" ry="12"/><path d="M18 6v24"/><path d="M11 12h14M10 18h16M11 24h14"/><path d="M18 38c-5 0-9-3-10-8 5 0 9 3 10 8z"/><path d="M34 11h8a3 3 0 013 3v7a3 3 0 01-3 3h-3l-4 4v-4h-1a3 3 0 01-3-3v-7a3 3 0 013-3z"/>',
 
-    // 1999 — Budapest : la science est rattachée à des finalités sociales.
+    // 1999, Budapest : la science est rattachée à des finalités sociales.
     16: '<circle cx="24" cy="22" r="13"/><path d="M11 22h26"/><path d="M24 9c5 5 5 21 0 26M24 9c-5 5-5 21 0 26"/><path d="M12 43c4 0 7-2 8-5-4-1-7 1-8 5z"/><path d="M36 43c-4 0-7-2-8-5 4-1 7 1 8 5z"/>',
 
-    // 2000 — Lisbonne : la connaissance est arrimée à la croissance économique.
+    // 2000, Lisbonne : la connaissance est arrimée à la croissance économique.
     17: '<circle cx="13" cy="13" r="6"/><path d="M10 22h6M11 25h4"/><path d="M13 42l8-8 6 6 10-12"/><path d="M31 28h8v8"/>',
 
-    // 2002 — « Science ET société » : deux mondes SÉPARÉS, qu'un programme cherche à relier.
+    // 2002, « Science ET société » : deux mondes SÉPARÉS, qu'un programme cherche à relier.
     //         (À comparer volontairement avec la carte 19 juste en dessous.)
     18: '<circle cx="11" cy="24" r="7"/><circle cx="37" cy="24" r="7"/><path d="M20 24h8"/><path d="M25 21l3 3-3 3"/><path d="M23 21l-3 3 3 3"/>',
 
-    // 2007 — « Science DANS la société » : la science est un fait social, elle est dedans.
+    // 2007, « Science DANS la société » : la science est un fait social, elle est dedans.
     //         Même dessin que 2002, mais les cercles sont imbriqués : c'est tout le glissement.
     19: '<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="7"/><circle cx="24" cy="9" r="1.4" fill="currentColor" stroke="none"/><circle cx="37" cy="31" r="1.4" fill="currentColor" stroke="none"/><circle cx="11" cy="31" r="1.4" fill="currentColor" stroke="none"/>'
 };
@@ -2028,13 +2088,13 @@ function renderHand() {
     const handCards = document.getElementById('handCards');
     
     // Le dessin est affiché AUSSI sur les cartes en main : il illustre le thème
-    // de l'événement, jamais sa date. Il ne vend donc pas la mèche — il donne
+    // de l'événement, jamais sa date. Il ne vend donc pas la mèche, il donne
     // juste au joueur une prise visuelle pour raisonner.
     handCards.innerHTML = currentPlayer.hand.map((card, index) => `
         <div class="hand-card ${gameState.selectedCard?.id === card.id ? 'selected' : ''}" onclick="selectCard(${index})">
             <div class="card-illu">${illustrationDe(card)}</div>
             <div class="description">${card.description}</div>
-            <div class="mystery">🤔 Année à deviner...</div>
+            <div class="mystery">🤔 Année<span class="mystery-detail"> à deviner...</span></div>
         </div>
     `).join('');
 }
