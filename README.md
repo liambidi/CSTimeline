@@ -30,10 +30,11 @@ L'écran d'accueil a deux onglets :
 - **Sur cet écran** : le mode d'origine, tous les joueurs sur le même appareil. Il reste
   100 % hors ligne.
 - **En ligne** : chacun joue depuis son ordinateur ou son téléphone.
-  1. L'hôte tape son nom, choisit le niveau et clique sur **Créer la partie**. Un code de
+  1. L'hôte tape son nom et clique sur **Créer la partie**. Un code de
      4 lettres s'affiche (sans O, I ni L, pour éviter les confusions), avec un lien à partager.
   2. Les autres ouvrent le lien, ou tapent le code, puis cliquent sur **Rejoindre**.
-  3. L'hôte clique sur **Lancer la partie** (2 à 4 joueurs).
+  3. Dans la salle d'attente, l'hôte choisit le nombre total de cartes en jeu,
+     puis clique sur **Lancer la partie** (2 à 4 joueurs).
   4. Chacun voit la frise et **sa propre main**. Quand une carte est bien posée, la fiche
      s'ouvre chez tout le monde ; seul le joueur qui l'a posée répond au quiz.
   5. Un téléphone qui se met en veille ou une page rechargée retrouve sa place. Un joueur
@@ -69,17 +70,21 @@ partagent la même mémoire de « reprise de partie ».
 
 ## Comment ça marche (les règles)
 
-1. On choisit le nombre de joueurs (2 à 4) et leurs noms.
+1. On choisit le nombre de joueurs (2 à 4), leurs noms et le nombre total de cartes en jeu.
+   Avec le paquet CST, le minimum est de 8 cartes à 2 joueurs, de 11 à 3 joueurs et de 14
+   à 4 joueurs. Le maximum est de 19. Le repère affiche **Facile** en vert,
+   **Intermédiaire** en ambre ou **Difficile** en rouge selon le total choisi.
 2. Une carte est posée au centre pour démarrer la frise.
-3. Chaque joueur reçoit 4 cartes. **L'année est cachée** sur les cartes en main.
+3. Chaque joueur reçoit **3 cartes**, dont l'année est cachée. Les cartes restantes vont
+   dans la pioche. Plus le total choisi est élevé, plus la pioche est grande.
 4. À son tour, un joueur choisit une carte et l'insère à un endroit de la frise.
    - **Bien placée** → la carte reste dans la frise et son année se révèle. Un clic
      sur une carte de la frise ouvre sa fiche (contexte historique, affirmation +
      preuve + source, et parfois un quiz). En ligne, la fiche s'ouvre toute seule
      sur tous les écrans.
-   - **Mal placée** → la carte revient dans la main du joueur, qui pioche en plus
-     une carte (s'il en reste). Chaque erreur fait donc grossir sa main d'une carte.
-5. Le premier joueur à n'avoir plus de cartes en main gagne.
+   - **Mal placée** → **l'année reste cachée**. La carte revient dans la main du joueur.
+5. Après chaque placement, réussi ou non, le joueur pioche une carte s'il en reste.
+   Le premier joueur à vider sa main après cette étape gagne.
 
 ---
 
