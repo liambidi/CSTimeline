@@ -14,8 +14,8 @@ sociologie des sciences et techniques (qui parle de science, à qui, et pourquoi
 **Double-clique sur `index.html`.** C'est tout.
 
 Pas de `npm install`, pas de `npm run dev`, pas de serveur. Le jeu est un **fichier HTML
-unique et autonome** : le HTML, le CSS et le JavaScript sont tous dedans, et il ne
-télécharge **rien** depuis Internet. Il fonctionne hors ligne, sur n'importe quel
+unique et autonome** : le HTML, le CSS et le JavaScript sont tous dedans. Le mode
+invité sur un même écran fonctionne hors ligne, sur n'importe quel
 ordinateur, y compris sans connexion (utile en salle de formation).
 
 > ⚠️ `npm run dev` ne marchera **jamais** ici, et c'est normal : ce n'est pas un projet
@@ -48,12 +48,61 @@ L'écran d'accueil a deux onglets :
   offre gratuite Spark (100 appareils connectés en même temps), base en Belgique.
   L'adresse est la constante `FIREBASE_URL_OFFICIELLE` dans `index.html`.
 - Aucune bibliothèque n'est chargée : le jeu parle à Firebase par de simples requêtes web.
-- **Limites assumées** : pas de comptes, donc quiconque connaît un code peut modifier cette
-  partie ; et un élève curieux peut lire les années dans le code de la page (c'était déjà
-  le cas). Les parties terminées restent dans la base, quelques Ko chacune.
-- Les règles de sécurité Firebase (à coller dans l'onglet *Règles* de la console) sont
-  dans `docs/superpowers/specs/2026-12-11-multijoueur-en-ligne-design.md`, section 9.
-  **Ne jamais passer la base en « mode test »** : ces règles-là expirent seules après 30 jours.
+- Les salons en ligne restent accessibles par code aux invités. Toute personne connaissant
+  un code peut modifier ce salon. Les parties terminées restent dans la base, quelques Ko chacune.
+- Les règles Realtime Database figurent dans `database.rules.json`. Les salons, les
+  comptes et les messages utilisent des chemins distincts.
+
+### Comptes joueurs
+
+- Depuis **Compte joueur**, crée un compte par e-mail ou connecte-toi. Le pseudo est unique
+  et définitif. Il sert à retrouver ton profil. Ton adresse e-mail reste dans Firebase
+  Authentication et ne figure pas sur ton profil. La connexion est conservée pendant la
+  session de l'onglet, y compris si tu recharges la page.
+- Cherche un pseudo exact dans **Amis** pour voir le profil et envoyer une invitation.
+  Après acceptation, les deux joueurs peuvent s'écrire. La conversation affiche les
+  50 derniers messages. Retirer un ami coupe l'accès à la conversation.
+- **Compte joueur → Succès** affiche 50 objectifs de placement, d’exploration, de mini-quiz
+  et de victoire. Chaque objectif affiche sa condition et sa progression. Les profils
+  consultés affichent les succès débloqués.
+- Sur un même écran, les placements et les victoires comptent pour le compte associé au
+  joueur 1 au lancement. En ligne, les mini-quiz comptent lorsque tu réponds correctement
+  au quiz d’une carte que tu viens de poser. Chaque carte distincte compte une seule fois
+  par objectif de placement, d’intervalle ou de quiz.
+- Les placements et les quiz déjà enregistrés alimentent les nouveaux paliers. Une ancienne
+  victoire enregistrée compte pour une victoire au total. Le jeu enregistre le sujet et le
+  mode pour les victoires suivantes. Les succès servent de repères de progression personnels.
+
+#### Activer les comptes sur le site hébergé
+
+1. Dans le projet Firebase `cstimeline-8bbb1`, active **Authentication → E-mail/Mot de passe**
+   et ajoute le domaine du site aux domaines autorisés.
+2. Crée ou ouvre l'application Web du projet dans **Paramètres du projet** et renseigne
+   son `apiKey` dans la constante `CLE_WEB_COMPTES` de `index.html`. Il s'agit de la
+   clé publique de configuration Web de Firebase.
+3. Publie les règles de `database.rules.json` dans l'onglet **Règles** de Realtime Database
+   ou avec `firebase deploy --only database --project cstimeline-8bbb1`.
+4. Publie `index.html` sur le site HTTPS. Vérifie l'inscription, la connexion et le lien
+   de réinitialisation du mot de passe avec un compte de test.
+
+#### Vérifier les comptes avec les émulateurs
+
+Avec Node.js et Java 21 ou plus, lance dans un premier terminal :
+
+```bash
+npx --yes firebase-tools@15.39.0 emulators:start --only auth,database --project demo-cstimeline
+```
+
+Dans un autre terminal :
+
+```bash
+python tests/test_comptes.py
+python -m http.server 8766 --bind 127.0.0.1
+```
+
+Ouvre `http://127.0.0.1:8766/?comptes=emulateur`. Utilise deux profils de navigateur
+isolés pour tester les invitations et les messages en parallèle. L'authentification,
+les salons et les données de compte de cette URL utilisent les émulateurs locaux.
 
 ### Tester sans toucher à la vraie base
 
@@ -87,6 +136,16 @@ partagent la même mémoire de « reprise de partie ».
    Le premier joueur à vider sa main après cette étape gagne.
 
 ---
+
+### Bilan et révisions après la partie
+
+- L’écran de fin récapitule les cartes placées du premier coup, les erreurs, les mini-quiz
+  manqués et les intervalles où des erreurs ont été commises. Il propose jusqu’à deux
+  cartes à revoir. Sur un même écran, le bilan est commun. En ligne, il est personnel.
+- La **Pioche de révision** propose jusqu’à cinq questions sur des dates ou des mini-quiz.
+  Les questions ratées peuvent revenir dès la séance suivante. En cas de bonnes réponses
+  consécutives, les rappels s’espacent à 1, 3, 7, 14 puis 30 jours. Le navigateur conserve
+  les échéances par sujet sur cet appareil.
 
 ## État du contenu (à connaître avant de l'utiliser en formation)
 

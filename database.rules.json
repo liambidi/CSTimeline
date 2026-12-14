@@ -1,0 +1,88 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "parties": {
+      "$code": {
+        ".read": "$code.matches(/^[A-HJKMNP-Z]{4}$/)",
+        ".write": "$code.matches(/^[A-HJKMNP-Z]{4}$/)"
+      }
+    },
+    "pseudos": {
+      "$pseudo": {
+        ".read": "auth != null",
+        ".write": "auth != null && !data.exists() && newData.val() === auth.uid && $pseudo.matches(/^[a-z][a-z0-9_]{2,19}$/) && newData.parent().parent().child('profils').child(auth.uid).val() === $pseudo"
+      }
+    },
+    "profils": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.isString() && newData.val().matches(/^[a-z][a-z0-9_]{2,19}$/) && newData.parent().parent().child('pseudos').child(newData.val()).val() === $uid"
+      }
+    },
+    "contacts": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$pair": {
+          ".write": "auth != null && $uid !== $pair && (auth.uid === $uid || auth.uid === $pair) && root.child('profils').child($uid).exists() && root.child('profils').child($pair).exists() && ((!data.exists() && ((auth.uid === $uid && newData.val() === 'envoyee') || (auth.uid === $pair && newData.val() === 'recue'))) || (newData.val() === 'amis' && ((auth.uid === $uid && data.val() === 'recue') || (auth.uid === $pair && data.val() === 'envoyee'))) || (data.exists() && !newData.exists() && !newData.parent().parent().child($pair).child($uid).exists()))",
+          ".validate": "(newData.val() === 'envoyee' && newData.parent().parent().child($pair).child($uid).val() === 'recue') || (newData.val() === 'recue' && newData.parent().parent().child($pair).child($uid).val() === 'envoyee') || (newData.val() === 'amis' && newData.parent().parent().child($pair).child($uid).val() === 'amis')"
+        }
+      }
+    },
+    "messages": {
+      "$auteur": {
+        "$destinataire": {
+          ".indexOn": ["date"],
+          ".read": "auth != null && (auth.uid === $auteur || auth.uid === $destinataire) && root.child('contacts').child($auteur).child($destinataire).val() === 'amis' && query.orderByChild === 'date' && query.limitToLast > 0 && query.limitToLast <= 50",
+          "$id": {
+            ".write": "auth != null && auth.uid === $auteur && !data.exists() && newData.exists() && $id.matches(/^[a-f0-9-]{36}$/) && root.child('contacts').child($auteur).child($destinataire).val() === 'amis'",
+            ".validate": "newData.hasChildren(['texte', 'date'])",
+            "texte": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000"
+            },
+            "date": {
+              ".validate": "newData.isNumber() && newData.val() === now"
+            },
+            "$autre": { ".validate": false }
+          }
+        }
+      }
+    },
+    "progres": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "cartes": {
+          "$carte": {
+            ".write": "auth != null && auth.uid === $uid && $carte.matches(/^[a-z0-9-]{1,32}_[0-9]{1,5}$/) && newData.val() === true"
+          }
+        },
+        "quiz": {
+          "$carte": {
+            ".write": "auth != null && auth.uid === $uid && $carte.matches(/^[a-z0-9-]{1,32}_[0-9]{1,5}$/) && newData.val() === true"
+          }
+        },
+        "intervalles": {
+          "$carte": {
+            ".write": "auth != null && auth.uid === $uid && $carte.matches(/^[a-z0-9-]{1,32}_[0-9]{1,5}$/) && newData.val() === true"
+          }
+        },
+        "victoires": {
+          "$partie": {
+            ".write": "auth != null && auth.uid === $uid && $partie.matches(/^[a-z0-9-]{1,32}_(local_[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|ligne_[A-HJKMNP-Z]{4}-[0-9]{1,16})$/) && newData.val() === true"
+          }
+        },
+        "victoire": {
+          ".write": "auth != null && auth.uid === $uid && newData.val() === true"
+        }
+      }
+    },
+    "succes": {
+      "$uid": {
+        ".read": "auth != null",
+        "$succes": {
+          ".write": "auth != null && auth.uid === $uid && $succes.matches(/^((premiere-carte|(cinq|dix|quinze|trente|quarante-cinq|soixante|quatre-vingt-dix|cent-vingt)-cartes)|(au-bon-intervalle|(quinze|trente)-intervalles)|exploration|cinq-sujets|cinq-cartes-cinq-sujets|(decouverte|reperes|approfondissement)-(climat|cst|travail|sante|onu-droits)|(premier|trois|cinq|douze|vingt-cinq|quarante|soixante|quatre-vingt-dix)-quiz|quiz-(trois|cinq)-sujets|cinq-quiz-cinq-sujets|victoire|victoire-ligne|(trois|cinq|dix|vingt)-victoires|trois-victoires-ligne|victoire-(trois|cinq)-sujets)$/) && newData.val() === true"
+        }
+      }
+    }
+  }
+}
